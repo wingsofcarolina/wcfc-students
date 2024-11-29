@@ -1,0 +1,26 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "StudentsService",
+            "request": "launch",
+            "mainClass": "org.wingsofcarolina.students.StudentsService",
+            "projectName": "students",
+            "args": "server ./target/classes/configuration.ftl",
+            "env": {
+              "PROJECT_NAME": "Students",
+              "AUTH" : "ON",
+              "SSSERVER" : "https://",
+              "LOG_DIR" : "./logs",
+              "MOCKADMIN" : "OFF",
+              "MOCKUSER" : "Dwight Frye:dfrye@planez.co",
+              "MODE" : "DEV",
+              "MONGODB" : "mongodb://localhost:27019"
+            }
+        }
+    ]
+}
