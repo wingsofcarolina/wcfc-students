@@ -3,9 +3,13 @@ package org.wingsofcarolina.students.resources;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Random;
+import java.util.concurrent.TimeUnit;
+
 import javax.ws.rs.GET;
 import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
@@ -14,6 +18,8 @@ import javax.ws.rs.core.Response;
 
 import com.dropbox.core.DbxException;
 import com.dropbox.core.v2.files.ListFolderErrorException;
+import com.github.javafaker.Faker;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.wingsofcarolina.students.StudentsConfiguration;
@@ -131,10 +137,60 @@ public class TestResource {
 		student.setStart(instructor, "10/20/2023", 0.0);
 		student.save();
 
+		// Now fabricate more dummy data
+		makeData();
+		
 		return Response.ok().entity("{}").build();
 	}
 
 	public static Date convertToDate(LocalDate localDate) {
 	    return Date.from(localDate.atStartOfDay(ZoneId.systemDefault()).toInstant());
+	}
+	
+	private Double[] hours = { 70.87, 106.92, 77.75, 59.03, 84.7, 64.04, 70.99, 80.24,
+	        65.18, 67.86, 69.23, 94.61, 71.47, 82.57, 86.13, 74.96, 73.43, 86.54,
+	        69.96, 68.65, 79.25, 107.55, 87.73, 81.88, 63.68 };
+	
+	@GET
+	@Path("makeData")
+	@Produces(MediaType.APPLICATION_JSON)
+	public Response makeData() {
+		String[] instructors = { "dfrye@planez.co", "george.scheer@gmail.com", "dwightrfrye@gmail.com" };
+		Staff instructor = Staff.getByEmail(instructors[0]);
+	
+		Integer member = 9000;
+		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MM/dd/yyyy");
+
+		Random r = new Random();
+		double low = 3.0;
+		double high = 10.0;
+		
+		Faker faker = new Faker();
+
+		for (int i = 0; i < hours.length; i++) {
+			instructor = Staff.getByEmail(instructors[i % 3]);
+			if (instructor == null) {
+				System.out.println("Got no instructor for : " + instructors[i%3]);
+			}
+
+			String fname = faker.name().firstName();
+			String lname = faker.name().lastName();
+			String email = fname.toLowerCase() + "." + lname.toLowerCase() + "@nowhere.org";
+			Date date = faker.date().past(365, TimeUnit.DAYS);
+			LocalDate ldate = date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+			Student student = new Student(fname, lname, email, member++);
+			student.setStart(instructor, ldate.format(formatter), 0.0);
+
+			double noise = r.nextDouble(high-low) + low;
+			student.setSoloHours(hours[i]-40+noise);
+			student.setSoloDate(ldate.plusMonths(7).format(formatter));
+			student.setCertificateHours(hours[i]);
+			student.setCertificateDate(ldate.plusMonths(12).format(formatter));
+			
+			student.save();
+			
+			System.out.println(student);
+		}
+		return Response.ok().entity("{}").build();
 	}
 }

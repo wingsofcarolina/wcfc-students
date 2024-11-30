@@ -30,7 +30,7 @@
 		background-color: #f9fdfc;
 		color: black;
 		text-align: center;
-		border-top: 2px solid rgba(255, 62, 0, 0.2);
+		border-top: 2px solid #114444;
 		font-size: 12px;
 	}
 </style>

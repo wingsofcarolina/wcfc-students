@@ -22,10 +22,10 @@ public class StudentDAO extends SuperDAO {
 		super(Student.class);
 	}
 
-	public Student getByEmail(String email) {
+	public Student getByMemberNumber(Integer member) {
 		Datastore ds = Persistence.instance().datastore();
 		Query<Student> query = ds.find(Student.class);
-		List<Student> users = query.filter(Filters.eq("email", email)).iterator().toList();
+		List<Student> users = query.filter(Filters.eq("memberNumber", member)).iterator().toList();
 		if (users.size() > 0) {
 			return users.get(0);
 		} else {

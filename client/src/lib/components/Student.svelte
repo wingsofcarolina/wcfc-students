@@ -10,21 +10,21 @@
         <td>------</td>
     {:else}
         <td>{new Date(student.startDate).toLocaleDateString("en-US")}</td>
-        <td>{student.startHours}</td>
+        <td>{student.startHours.toFixed(1)}</td>
     {/if}
     {#if student.soloDate == null}
         <td>------</td>
         <td>------</td>
     {:else}
         <td>{new Date(student.soloDate).toLocaleDateString("en-US")}</td>
-        <td>{student.soloHours}</td>
+        <td>{student.soloHours.toFixed(1)}</td>
     {/if}
     {#if student.certificateDate == null}
         <td>------</td>
         <td>------</td>
     {:else}
         <td>{new Date(student.certificateDate).toLocaleDateString("en-US")}</td>
-        <td>{student.certificateHours}</td>
+        <td>{student.certificateHours.toFixed(1)}</td>
     {/if}
 </tr>
 

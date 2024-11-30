@@ -30,7 +30,6 @@ public class Student implements Person {
 	private ObjectId id;
 
 	private long userId;
-	private String email;
 	private String fname;
 	private String lname;
 	private String uuid;
@@ -52,11 +51,10 @@ public class Student implements Person {
 	
 	public Student() {}
 	
-	public Student(String fname, String lname, String email, Integer memberNumber) {
+	public Student(String fname, String lname, Integer memberNumber) {
 		this.active = true;
 		this.fname = fname;
 		this.lname = lname;
-		this.email = email;
 		this.memberNumber = memberNumber;
 		this.uuid = UUID.randomUUID().toString();
 		this.userId = Persistence.instance().getID(ID_KEY, 1000);
@@ -80,11 +78,6 @@ public class Student implements Person {
 
 	public void setLastName(String lastname) {
 		this.lname = lastname;
-	}
-
-	@Override
-	public String getEmail() {
-		return email;
 	}
 
 	@Override
@@ -273,8 +266,8 @@ public class Student implements Person {
 		return dao.getByUUID(uuid);
 	}
 
-	public static Student getByEmail(String email) {
-		return dao.getByEmail(email);
+	public static Student getByMemberNumber(Integer member) {
+		return dao.getByMemberNumber(member);
 	}
 	
 	public void save() {
@@ -292,6 +285,6 @@ public class Student implements Person {
 	
 	@Override
 	public String toString() {
-		return "Student [userId=" + userId + ", email=" + email + ", fname=" + fname + ", lname=" + lname + ", uuid=" + uuid +  "]";
+		return "Student [userId=" + userId + ", fname=" + fname + ", lname=" + lname + ", uuid=" + uuid +  "]";
 	}
 }

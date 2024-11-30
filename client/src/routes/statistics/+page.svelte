@@ -43,9 +43,9 @@
 <div class="presentation">
     {#if statistics}
         Number of students : {statistics.count}<br>
-        Average hours to solo : {statistics.soloAverage}<br>
         Number of certificates : {statistics.certificate}<br>
-        Average hours to certificates : {statistics.certificateAverage}<br>
+        Average hours to solo : {statistics.soloAverage.toFixed(1)}<br>
+        Average hours to certificates : {statistics.certificateAverage.toFixed(1)}<br>
     {/if}
 </div>
 

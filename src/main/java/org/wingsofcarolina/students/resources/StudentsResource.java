@@ -358,17 +358,16 @@ public class StudentsResource {
 			Integer member = Integer.parseInt(request.get("member"));
 			String fname = request.get("firstname");
 			String lname = request.get("lastname");
-			String email = request.get("email");
 			
 			Staff staff = Staff.getByEmail(instructor);
-			Student student = Student.getByEmail(email);
+			Student student = Student.getByMemberNumber(member);
 			if (student == null) {
-				student = new Student(fname, lname, email, member);
+				student = new Student(fname, lname, member);
 				student.setStart(staff, startDate, 0.0);
 				student.save();
-				LOG.info("Student {} added with instructor {}", email, instructor);
+				LOG.info("Student {} added with instructor {}", member, instructor);
 			} else {
-				LOG.info("Student {} already exists", email);
+				LOG.info("Student {} already exists", member);
 			}
 			
 			return Response.ok().build();

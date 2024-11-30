@@ -4,7 +4,6 @@ public interface Person {
 
 	public String getFirstName();
 	public String getLastName();
-	public String getEmail();
 	public String getUUID();
 	public Boolean isAdmin();
 	public Boolean isStudent();
