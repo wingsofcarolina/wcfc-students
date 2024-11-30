@@ -9,7 +9,6 @@ import javax.ws.rs.core.NewCookie;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.wingsofcarolina.students.domain.Person;
 import org.wingsofcarolina.students.domain.Staff;
 import org.wingsofcarolina.students.model.User;
 
@@ -102,8 +101,8 @@ public class AuthUtils {
 		return compactJws;
 	}
 
-	public NewCookie generateCookie(Person person) {
-		return generateCookie(new User(person));
+	public NewCookie generateCookie(Staff staff) {
+		return generateCookie(new User(staff));
 	}
 
 	public NewCookie generateCookie(User user) {

@@ -13,7 +13,7 @@ import org.wingsofcarolina.students.domain.dao.StaffDAO;
 import org.wingsofcarolina.students.persistence.Persistence;
 
 @Entity("Staff")
-public class Staff implements Person {
+public class Staff {
 	private static StaffDAO dao = new StaffDAO();
 	
 	@Id

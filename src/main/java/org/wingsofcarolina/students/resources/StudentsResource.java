@@ -49,7 +49,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.wingsofcarolina.students.domain.Staff;
-import org.wingsofcarolina.students.domain.Person;
 import org.wingsofcarolina.students.domain.Role;
 import org.wingsofcarolina.students.domain.Student;
 import org.wingsofcarolina.students.domain.VerificationCode;
@@ -233,11 +232,11 @@ public class StudentsResource {
 
 		VerificationCode vc = VerificationCode.getByCode(code);
 		if (vc != null) {
-			Person person = Person.getPerson(vc.getUUID());
+			Staff staff = Staff.getByUUID(vc.getUUID());
 			LOG.info("Authenticated user {}, code {}, admin == {}",
-					person.getFirstName() + " " + person.getLastName(),
-					vc.getCode(), person.isAdmin());
-			NewCookie newcookie = authUtils.generateCookie(new User(person));
+					staff.getFirstName() + " " + staff.getLastName(),
+					vc.getCode(), staff.isAdmin());
+			NewCookie newcookie = authUtils.generateCookie(staff);
 	
 			// Remove used verification codes
 			vc.delete();
@@ -245,7 +244,7 @@ public class StudentsResource {
 			// User authenticated and identified. Save the info.
 			Map<String, String> target = new HashMap<String, String>();
 			target.put("target", redirect);
-			NewCookie cookie = authUtils.generateCookie(person);
+			NewCookie cookie = authUtils.generateCookie(staff);
 			return Response.ok().entity(target).header("Set-Cookie", AuthUtils.sameSite(cookie)).build();
 		}
 		

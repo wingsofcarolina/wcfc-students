@@ -1,6 +1,6 @@
 package org.wingsofcarolina.students.model;
 
-import org.wingsofcarolina.students.domain.Person;
+import org.wingsofcarolina.students.domain.Staff;
 
 public class User {
 	private String fname;
@@ -11,14 +11,14 @@ public class User {
 	private Boolean student = false;
 	private Boolean instructor = false;
 	
-	public User(Person person) {
-		this.fname = person.getFirstName();
-		this.lname = person.getLastName();
-		this.email = person.getEmail();
-		this.uuid = person.getUUID();
-		this.admin = person.isAdmin();
-		this.instructor = person.isInstructor();
-		this.student = person.isStudent();
+	public User(Staff staff) {
+		this.fname = staff.getFirstName();
+		this.lname = staff.getLastName();
+		this.email = staff.getEmail();
+		this.uuid = staff.getUUID();
+		this.admin = staff.isAdmin();
+		this.instructor = staff.isInstructor();
+		this.student = staff.isStudent();
 	}
 	
 	public User(String fname, String lname, String email, String uuid) {

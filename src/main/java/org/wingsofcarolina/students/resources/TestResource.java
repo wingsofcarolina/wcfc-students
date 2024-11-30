@@ -107,7 +107,7 @@ public class TestResource {
 		Staff instructor = Staff.getByEmail("dfrye@planez.co");
 
         // Keith Woodie
-		student = new Student("Keith", "Woodie", "kwoodie@gmail.com", 2888);
+		student = new Student("Keith", "Woodie", 2888);
 		student.setStart(instructor, "06/17/2023", 0.0);
 		student.setSoloDate("12/15/2023");
 		student.setSoloHours(46.1);
@@ -116,24 +116,24 @@ public class TestResource {
 		student.save();
 
         // Nicole and Junior only get one instructor
-		student = new Student("Nicole", "Caruso", "nicole@gmail.com", 2911);
+		student = new Student("Nicole", "Caruso", 2911);
 		student.setStart(instructor, "08/25/2023", 0.0);
 		student.setSoloDate("07/02/2024");
 		student.setSoloHours(50.2);
 		student.save();
 
-		student = new Student("Junior", "Stone", "junior@gmail.com", 3036);
+		student = new Student("Junior", "Stone", 3036);
 		student.setStart(instructor, "10/10/2024", 0.0);
 		student.save();
 
 		// Houston gets two instructors
-		student = new Student("Houston", "Elarbee", "houstone@gmail.com", 2942);
+		student = new Student("Houston", "Elarbee", 2942);
 		student.setStart(instructor, "10/20/2023", 0.0);
 		student.save();
 		
 		// Random gets one instructor, different from Nicole and Junior
 		instructor = Staff.getByEmail("dwightrfrye@gmail.com");
-		student = new Student("J. Random", "Student", "random@gmail.com", 9999);
+		student = new Student("J. Random", "Student", 9999);
 		student.setStart(instructor, "10/20/2023", 0.0);
 		student.save();
 
@@ -175,10 +175,9 @@ public class TestResource {
 
 			String fname = faker.name().firstName();
 			String lname = faker.name().lastName();
-			String email = fname.toLowerCase() + "." + lname.toLowerCase() + "@nowhere.org";
 			Date date = faker.date().past(365, TimeUnit.DAYS);
 			LocalDate ldate = date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
-			Student student = new Student(fname, lname, email, member++);
+			Student student = new Student(fname, lname, member++);
 			student.setStart(instructor, ldate.format(formatter), 0.0);
 
 			double noise = r.nextDouble(high-low) + low;

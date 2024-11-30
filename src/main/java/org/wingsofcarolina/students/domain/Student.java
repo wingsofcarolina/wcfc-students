@@ -22,7 +22,7 @@ import dev.morphia.annotations.Id;
 import dev.morphia.annotations.Reference;
 
 @Entity("Students")
-public class Student implements Person {
+public class Student {
 	private static StudentDAO dao = new StudentDAO();
 	
 	@Id
@@ -80,7 +80,6 @@ public class Student implements Person {
 		this.lname = lastname;
 	}
 
-	@Override
 	public String getUUID() {
 		return uuid;
 	}
@@ -170,17 +169,14 @@ public class Student implements Person {
 		this.certificateHours = certificateHours;
 	}
 
-	@Override
 	public Boolean isAdmin() {
 		return false;
 	}
 
-	@Override
 	public Boolean isStudent() {
 		return true;
 	}
 
-	@Override
 	public Boolean isInstructor() {
 		return false;
 	}
