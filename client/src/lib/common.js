@@ -6,7 +6,6 @@ export async function getUser() {
     });
     if (response.ok) {
         const json = await response.json();
-        console.log('Json : ', json);
         user.set(json);
     } else {
         user.set(null);

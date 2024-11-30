@@ -1,7 +1,6 @@
 
 <script>
   import { page } from '$app/stores';
-  import { onMount } from 'svelte';
   import { user } from '$lib/store.js'
   import { goto } from "$app/navigation";
   import { NotificationDisplay, notifier } from '@beyonk/svelte-notifications'
@@ -45,11 +44,14 @@
   {/if}
 </div>
 <div class="nav">
-		<div class="left"><a class:selected='{$page.url.pathname === "/"}' href='/'>home</a></div>
+   <div class="left"><a class:selected='{$page.url.pathname === "/statistics/"}' href='/statistics/'>statistics</a></div>
+   {#if $user && $user.instructor == true}
+   <div class="left"><a class:selected='{$page.url.pathname === "/students/"}' href='/students/'>students</a></div>
+   {/if}
     {#if $user && $user.admin == true}
-    <div class="left"><a class:selected='{$page.url.pathname === "/manage"}' href='/manage/'>manage</a></div>
-		{/if}
-		<div class="left"><a class:selected='{$page.url.pathname === "/about"}' href='/about/'>about</a></div>
+    <div class="left"><a class:selected='{$page.url.pathname === "/manage/"}' href='/manage/'>manage</a></div>
+		{/if}    
+		<div class="left"><a class:selected='{$page.url.pathname === "/about/"}' href='/about/'>about</a></div>
     <NotificationDisplay />
 </div>
 
@@ -60,7 +62,7 @@
     #banner { display: none; }
   }
 	.nav {
-		border-bottom: 2px solid rgba(255,62,0,0.2);
+		border-bottom: 2px solid rgba(9, 63, 182, 0.2);
 		font-weight: 300;
 		padding: 0 1em;
 		height:100%;
@@ -109,7 +111,7 @@
 		content: '';
 		width: calc(100% - 1em);
 		height: 2px;
-		background-color: rgb(255,62,0);
+		background-color: #114444;
 		display: block;
 		bottom: -1px;
 	}

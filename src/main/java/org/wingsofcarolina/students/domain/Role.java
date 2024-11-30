@@ -2,7 +2,7 @@ package org.wingsofcarolina.students.domain;
 
 public enum Role { 
 	ADMIN(Names.ADMIN),
-	USER(Names.INSTRUCTOR); 
+	INSTRUCTOR(Names.INSTRUCTOR); 
 
 	public class Names {
         public static final String ADMIN = "ADMIN";

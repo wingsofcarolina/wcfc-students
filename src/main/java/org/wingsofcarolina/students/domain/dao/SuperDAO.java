@@ -18,7 +18,7 @@ public class SuperDAO {
 	private static final Logger LOG = LoggerFactory.getLogger(SuperDAO.class);
 
 	private Class<?> clazz;
-	private Datastore ds;
+	protected Datastore ds;
 	
 	public SuperDAO(Class<?> clazz) {
 		this.clazz = clazz;
@@ -34,7 +34,6 @@ public class SuperDAO {
 		List<?> result =  query.iterator().toList();
 		return result;
 	}
-	
 
 	public Object getByID(long id) {
 		Datastore ds = Persistence.instance().datastore();

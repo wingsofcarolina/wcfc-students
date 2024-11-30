@@ -22,8 +22,10 @@ public class Staff implements Person {
 	
 	private long userId;
 	private String email;
-	private String name;
+	private String fname;
+	private String lname;
 	private String uuid;
+	private Integer memberNumber;
 	private Boolean active;
 	@JsonIgnore
 	private String password;
@@ -35,9 +37,10 @@ public class Staff implements Person {
 
 	public Staff() {}
 	
-	public Staff(String email, String fullName, List<Role> roles) {
+	public Staff(String email, String fname, String lname, List<Role> roles) {
 		this.email = email;
-		this.name = fullName;
+		this.fname = fname;
+		this.lname = lname;
 		this.roles = roles;
 		this.active = true;
 		this.uuid = UUID.randomUUID().toString();
@@ -46,7 +49,8 @@ public class Staff implements Person {
 	
 	public Staff(String email, Staff admin) {
 		this.email = email;
-		this.name = admin.getName();
+		this.fname = admin.getFirstName();
+		this.lname = admin.getLastName();
 		this.roles = admin.getRoles();
 		this.uuid = admin.getUUID();
 		this.userId = Persistence.instance().getID(ID_KEY, 1000);
@@ -64,17 +68,43 @@ public class Staff implements Person {
 		return uuid;
 	}
 	
-	public String getName() {
-		return name;
+
+	public void setMemberNumber(int i) {
+		// TODO Auto-generated method stub
+		
+	}
+	
+	public Integer getMemberNumber() {
+		return memberNumber;
+	}
+	
+	public String getFirstName() {
+		return fname;
 	}
 
-	public void setFullName(String fullName) {
-		this.name = fullName;
+	public void setFirstName(String firstname) {
+		this.fname = firstname;
+	}
+
+	public String getLastName() {
+		return lname;
+	}
+
+	public void setLastName(String lastname) {
+		this.lname = lastname;
 	}
 
 	public Boolean isAdmin() {
 		if (roles != null) {
 			return roles.contains(Role.ADMIN);
+		} else {
+			return false;
+		}
+	}
+	
+	public Boolean isInstructor() {
+		if (roles != null) {
+			return roles.contains(Role.INSTRUCTOR);
 		} else {
 			return false;
 		}
@@ -125,7 +155,7 @@ public class Staff implements Person {
 
 	@Override
 	public String toString() {
-		return "Staff [email=" + email + ", name=" + name + ", isAdmin=" + isAdmin() + "]";
+		return "Staff [email=" + email + ", firstname=" + fname + ", lastname=" + lname + ", isAdmin=" + isAdmin() + "]";
 	}
 
 	/*

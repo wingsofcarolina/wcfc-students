@@ -1,4 +1,5 @@
 package org.wingsofcarolina.students.domain.dao;
+import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
 
@@ -6,7 +7,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.wingsofcarolina.students.domain.Staff;
 import org.wingsofcarolina.students.domain.Student;
-import org.wingsofcarolina.students.model.User;
 import org.wingsofcarolina.students.persistence.Persistence;
 import org.wingsofcarolina.students.resources.Statistics;
 
@@ -45,23 +45,17 @@ public class StudentDAO extends SuperDAO {
 	}
 
 	public List<Student> getAll(Staff staff) {
-		String uuid = staff.getUUID();
+		@SuppressWarnings("unchecked")
 		List<Student> students = (List<Student>) this.getAll();
 		Iterator<Student> it = students.iterator();
         while (it.hasNext()) {
-            boolean found = false;
-        	List<Staff> instructors = it.next().getInstructors();
-            Iterator<Staff> it2 = instructors.iterator();
-            while (it2.hasNext()) {
-            	Staff a = it2.next();
-            	if (staff.getUUID().equals(a.getUUID())) {
-            		found = true;
-            	}
-            }
-           	if ( ! found) {
+        	Student student = it.next();
+            if ( ! student.getInstructor().getUUID().equals(staff.getUUID())) {
            		it.remove();
             }
         }
+        students.sort(Comparator.comparing(Student::getLastName));
+
 		return students;
 	}
 

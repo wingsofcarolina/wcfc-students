@@ -5,10 +5,8 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
@@ -21,6 +19,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import dev.morphia.annotations.Entity;
 import dev.morphia.annotations.Id;
+import dev.morphia.annotations.Reference;
 
 @Entity("Students")
 public class Student implements Person {
@@ -32,8 +31,10 @@ public class Student implements Person {
 
 	private long userId;
 	private String email;
-	private String name;
+	private String fname;
+	private String lname;
 	private String uuid;
+	private Integer memberNumber;
 	
 	private Boolean active;
 	private Date startDate;
@@ -43,17 +44,20 @@ public class Student implements Person {
 	private Date certificateDate;
 	private Double certificateHours;
 	
-	private List<Staff> instructors = new ArrayList<Staff>();
-	private Map<String, Double>hours = new HashMap<String, Double>();
+	@Reference
+	private Staff instructor; // Current instructor
+	private List<Triple> instructors = new ArrayList<Triple>();
 	
 	public static String ID_KEY = "Students";
 	
 	public Student() {}
 	
-	public Student(String name, String email) {
+	public Student(String fname, String lname, String email, Integer memberNumber) {
 		this.active = true;
-		this.name = name;
+		this.fname = fname;
+		this.lname = lname;
 		this.email = email;
+		this.memberNumber = memberNumber;
 		this.uuid = UUID.randomUUID().toString();
 		this.userId = Persistence.instance().getID(ID_KEY, 1000);
 	}
@@ -62,9 +66,20 @@ public class Student implements Person {
 		return userId;
 	}
 	
-	@Override
-	public String getName() {
-		return name;
+	public String getFirstName() {
+		return fname;
+	}
+
+	public void setFirstName(String firstname) {
+		this.fname = firstname;
+	}
+
+	public String getLastName() {
+		return lname;
+	}
+
+	public void setLastName(String lastname) {
+		this.lname = lastname;
 	}
 
 	@Override
@@ -77,10 +92,22 @@ public class Student implements Person {
 		return uuid;
 	}
 
+	public Integer getMemberNumber() {
+		return memberNumber;
+	}
+
+	public void setMemberNumber(Integer memberNumber) {
+		this.memberNumber = memberNumber;
+	}
+
 	public Date getStartDate() {
 		return startDate;
 	}
 
+	public Staff getInstructor() {
+		return instructor;
+	}
+	
 	public void setStartDate(Date startDate) {
 		this.startDate = startDate;
 	}
@@ -90,6 +117,7 @@ public class Student implements Person {
 	}
 
 	public void setStart(Staff instructor, String startDate, Double startHours) {
+		this.instructor = instructor;
 		this.startDate = convertToDate(startDate);
 		this.startHours = startHours;
 		addInstructor(instructor, this.startDate, this.startHours);
@@ -159,23 +187,27 @@ public class Student implements Person {
 		return true;
 	}
 
-	public Staff addInstructor(Staff instructor,Date date, Double hours) {
+	@Override
+	public Boolean isInstructor() {
+		return false;
+	}
+	
+	public Boolean isActive() {
+		return active;
+	}
+	
+	public Staff addInstructor(Staff instructor, Date date, Double hours) {
 		if (instructor != null) {
-			instructors.add(instructor);
+			// Set new current instructor
+			this.instructor = instructor;
+			
+			// The add to the list of instructors for this student.
+			instructors.add(new Triple(instructor.getUUID(), date, hours));
 		}
 		return instructor;
 	}
-	
-	public List<Staff> getAdmins() {
-		return instructors;
-	}
-	
-	public Map<String, Double> getHours() {
-		return hours;
-	}
-	
 
-	public List<Staff> getInstructors() {
+	public List<Triple> getInstructors() {
 		return instructors;
 	}
 
@@ -260,6 +292,6 @@ public class Student implements Person {
 	
 	@Override
 	public String toString() {
-		return "Student [userId=" + userId + ", email=" + email + ", name=" + name + ", uuid=" + uuid +  "]";
+		return "Student [userId=" + userId + ", email=" + email + ", fname=" + fname + ", lname=" + lname + ", uuid=" + uuid +  "]";
 	}
 }

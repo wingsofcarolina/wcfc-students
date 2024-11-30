@@ -63,7 +63,6 @@ public class Statistics {
 		}
 	}
 	public void incrementSolo() {
-		System.out.println("Incrementing the solo count : " + soloCount);
 		soloCount++;
 	}
 
@@ -72,13 +71,10 @@ public class Statistics {
 	}
 
 	public void incrementCertificate() {
-		System.out.println("Incrementing the certificate count : " + certificateCount);
 		certificateCount++;
 	}
 
 	public void updateCertificateTotal(Double certificatedHours) {
 		this.certificateHours += certificatedHours;
-	}
-
-	
+	}	
 }

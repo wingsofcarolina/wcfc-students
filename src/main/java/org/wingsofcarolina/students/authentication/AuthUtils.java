@@ -9,8 +9,8 @@ import javax.ws.rs.core.NewCookie;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.wingsofcarolina.students.StudentsConfiguration;
 import org.wingsofcarolina.students.domain.Person;
+import org.wingsofcarolina.students.domain.Staff;
 import org.wingsofcarolina.students.model.User;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -23,6 +23,7 @@ import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.impl.DefaultClaims;
 
 public class AuthUtils {
+	@SuppressWarnings("unused")
 	private static final Logger LOG = LoggerFactory.getLogger(AuthUtils.class);
 
 	private static AuthUtils instance = null;
@@ -87,11 +88,14 @@ public class AuthUtils {
 		// https://scotch.io/tutorials/the-anatomy-of-a-json-web-token
 		Claims claims = new DefaultClaims();
 		claims.setIssuedAt(new Date());
-		claims.setSubject(user.getName());
+		claims.setSubject(user.getFirstName() + " " + user.getLastName());
+		claims.put("fname", user.getFirstName());
+		claims.put("lname", user.getLastName());
 		claims.put("email", user.getEmail());
 		claims.put("userId", user.getUUID());
 		claims.put("admin", user.isAdmin());
-		claims.put("version", 1);
+		claims.put("instructor", user.isInstructor());
+		claims.put("version", 2);
 		
 		String compactJws = Jwts.builder().setClaims(claims).signWith(SignatureAlgorithm.HS512, key).compact();
 
@@ -111,6 +115,19 @@ public class AuthUtils {
 	public NewCookie removeCookie() {
 		return new NewCookie("wcfc.students.token", null, "/", null, "WCFC Student Statistics ID", 0, true, true);
 	}
+	
+	public Staff getStaffFromCookie(Cookie cookie) {
+		Staff staff = null;
+		
+		if (cookie != null) {
+			Jws<Claims> claims = decodeCookie(cookie);
+			Claims body = claims.getBody();
+			String uuid = (String) body.get("userId");
+			
+			staff = Staff.getByUUID(uuid);
+		}
+		return staff;
+	}
 
 	public User getUserFromCookie(Cookie cookie) {
 		User user = null;
@@ -120,7 +137,8 @@ public class AuthUtils {
 			Claims body = claims.getBody();
 			
 			user = new User(
-					(String) body.getSubject(),
+					(String) body.get("fname"),
+					(String) body.get("lname"),
 					(String) body.get("email"),
 					(String) body.get("userId")
 			);
@@ -129,6 +147,11 @@ public class AuthUtils {
 
 			if (mymap.containsKey("admin")) {
 				user.setAdmin((Boolean) body.get("admin"));
+			} else {
+				user.setAdmin(false);
+			}
+			if (mymap.containsKey("instructor")) {
+				user.setInstructor((Boolean) body.get("instructor"));
 			} else {
 				user.setAdmin(false);
 			}

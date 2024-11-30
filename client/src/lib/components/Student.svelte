@@ -3,7 +3,8 @@
 </script>
 
 <tr class="type">
-    <td class="label">{student.name}</td>
+    <td class="label">{student.lastName}, {student.firstName}</td>
+    <td>{student.memberNumber}</td>
     {#if student.startDate == null}
         <td>------</td>
         <td>------</td>

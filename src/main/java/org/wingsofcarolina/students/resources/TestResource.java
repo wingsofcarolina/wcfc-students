@@ -3,7 +3,6 @@ package org.wingsofcarolina.students.resources;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -43,8 +42,6 @@ public class TestResource {
 	@Path("makeAll")
 	@Produces(MediaType.APPLICATION_JSON)
 	public Response makeAll() {
-		Staff admin;
-		
 		makeAdmins();
 		makeUsers();
 		makeStudents();
@@ -60,16 +57,27 @@ public class TestResource {
 		
 		List<Role> roles = new ArrayList<Role>();
 		roles.add(Role.ADMIN);
-		roles.add(Role.USER);
+		roles.add(Role.INSTRUCTOR);
 		
-		staff = new Staff("dfrye@planez.co", "Dwight Frye", roles);
+		staff = new Staff("dfrye@planez.co", "Dwight", "Frye", roles);
+		staff.setMemberNumber(1143);
 		staff.save();
-		staff = new Staff("george.scheer@gmail.com", "George Scheer", roles);
+		staff = new Staff("george.scheer@gmail.com", "George", "Scheer", roles);
+		staff.setMemberNumber(132);
 		staff.save();
 		new Staff("cfi@wingsofcarolina.org", staff).save();
-		staff = new Staff("sue.davis@wingsofcarolina.org", "Sue Davis", roles);
+		
+		// Sue is staff, but not instructor
+		roles = new ArrayList<Role>();
+		roles.add(Role.ADMIN);
+		staff = new Staff("sue.davis@wingsofcarolina.org", "Sue", "Davis", roles);
+		staff.setMemberNumber(2412);
 		staff.save();
 		new Staff("bookkeeper@wingsofcarolina.org", staff).save();
+		
+		staff = new Staff("snowlprd018@gmail.com", "Admin", "Only", roles);
+		staff.setMemberNumber(9998);
+		staff.save();
 
 		return Response.ok().entity("{}").build();
 	}
@@ -79,8 +87,8 @@ public class TestResource {
 	@Produces(MediaType.APPLICATION_JSON)
 	public Response makeUsers() {
 		List<Role> roles = new ArrayList<Role>();
-		roles.add(Role.USER);
-		new Staff("dwightrfrye@gmail.com", "John Q. Instructor", roles).save();
+		roles.add(Role.INSTRUCTOR);
+		new Staff("dwightrfrye@gmail.com", "John Q.", "Instructor", roles).save();
 
 		return Response.ok().entity("{}").build();
 	}
@@ -93,7 +101,7 @@ public class TestResource {
 		Staff instructor = Staff.getByEmail("dfrye@planez.co");
 
         // Keith Woodie
-		student = new Student("Keith Woodie", "kwoodie@gmail.com");
+		student = new Student("Keith", "Woodie", "kwoodie@gmail.com", 2888);
 		student.setStart(instructor, "06/17/2023", 0.0);
 		student.setSoloDate("12/15/2023");
 		student.setSoloHours(46.1);
@@ -102,24 +110,24 @@ public class TestResource {
 		student.save();
 
         // Nicole and Junior only get one instructor
-		student = new Student("Nicole Caruso", "nicole@gmail.com");
+		student = new Student("Nicole", "Caruso", "nicole@gmail.com", 2911);
 		student.setStart(instructor, "08/25/2023", 0.0);
 		student.setSoloDate("07/02/2024");
 		student.setSoloHours(50.2);
 		student.save();
 
-		student = new Student("Junior Stone", "junior@gmail.com");
+		student = new Student("Junior", "Stone", "junior@gmail.com", 3036);
 		student.setStart(instructor, "10/10/2024", 0.0);
 		student.save();
 
 		// Houston gets two instructors
-		student = new Student("Houston Elarbee", "houstone@gmail.com");
+		student = new Student("Houston", "Elarbee", "houstone@gmail.com", 2942);
 		student.setStart(instructor, "10/20/2023", 0.0);
 		student.save();
 		
 		// Random gets one instructor, different from Nicole and Junior
 		instructor = Staff.getByEmail("dwightrfrye@gmail.com");
-		student = new Student("J. Random student", "random@gmail.com");
+		student = new Student("J. Random", "Student", "random@gmail.com", 9999);
 		student.setStart(instructor, "10/20/2023", 0.0);
 		student.save();
 

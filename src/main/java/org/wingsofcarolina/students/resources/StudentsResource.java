@@ -129,9 +129,10 @@ public class StudentsResource {
 	        User user = authUtils.getUserFromCookie(cookie);
 	        
 	        if (user != null) {
-		        reply.put("name", user.getName());
+		        reply.put("name", user.getFirstName() + " " + user.getLastName());
 		        reply.put("email", user.getEmail());
 		        reply.put("admin", user.isAdmin());
+		        reply.put("instructor", user.isInstructor());
 		        reply.put("uuid", user.getUUID());
 		        
 		        return Response.ok().entity(reply).build();
@@ -233,7 +234,9 @@ public class StudentsResource {
 		VerificationCode vc = VerificationCode.getByCode(code);
 		if (vc != null) {
 			Person person = Person.getPerson(vc.getUUID());
-			LOG.info("Authenticated user {}, code {}, admin == {}", person.getName(), vc.getCode(), person.isAdmin());
+			LOG.info("Authenticated user {}, code {}, admin == {}",
+					person.getFirstName() + " " + person.getLastName(),
+					vc.getCode(), person.isAdmin());
 			NewCookie newcookie = authUtils.generateCookie(new User(person));
 	
 			// Remove used verification codes
@@ -254,7 +257,7 @@ public class StudentsResource {
 	public Response logout(@CookieParam("wcfc.students.token") Cookie cookie) throws URISyntaxException {
 		User user = AuthUtils.instance().getUserFromCookie(cookie);
 		if (user != null ) {
-			LOG.info("User {} / {} logged out.", user.getName(), user.getEmail());
+			LOG.info("User {} / {} logged out.", user.getFirstName() + " " + user.getLastName(), user.getEmail());
 		}
 		return Response.seeOther(new URI(config.getSsServer())).header("Set-Cookie", AuthUtils.instance().removeCookie()).build();
 	}
@@ -263,7 +266,8 @@ public class StudentsResource {
 	@Path("addAdmin")
 	@Produces(MediaType.APPLICATION_JSON)
 	public Response addAdmin(Map<String, String> request) {
-		String name = request.get("name");
+		String fname = request.get("firstname");
+		String lname = request.get("lastname");
 		String email = request.get("email");
 		
 		List<Role> roles = new ArrayList<Role>();
@@ -271,9 +275,9 @@ public class StudentsResource {
 		
 		Staff admin = Staff.getByEmail(email);
 		if (admin == null) {
-			admin = new Staff(email, name, roles);
+			admin = new Staff(email, fname, lname, roles);
 			admin.save();
-			LOG.info("Admin {}/{} added to system", name, email);
+			LOG.info("Admin {}/{} added to system", fname + " " + lname, email);
 		} else {
 			LOG.info("Admin {} already exists", email);
 		}
@@ -309,14 +313,13 @@ public class StudentsResource {
 	@Path("students")
 	@Produces(MediaType.APPLICATION_JSON)
 	public Response getStudents(@CookieParam("wcfc.students.token") Cookie cookie) {
-		List<Student> students = null;
-		User user = AuthUtils.instance().getUserFromCookie(cookie);
-		Staff admin = Staff.getByUUID(user.getUUID());
-//		Admin admin = Admin.getByEmail("dfrye@planez.co");
-
-		if (admin != null) {
-			students = Student.getAll(admin);
-			return Response.ok().entity(students).build();
+		Map<String, Object> reply = new HashMap<String, Object>();
+		
+		Staff staff = AuthUtils.instance().getStaffFromCookie(cookie);
+		if (staff != null) {
+			reply.put("instructor", staff);
+			reply.put("students", Student.getAll(staff));
+			return Response.ok().entity(reply).build();
 		} else {
 			return Response.status(404).build();
 		}
@@ -352,14 +355,15 @@ public class StudentsResource {
 			String instructor = request.get("instructor");
 			String startDate = request.get("startDate");
 			Double hours = Double.parseDouble(request.get("hours"));
-			String member = request.get("member");
-			String name = request.get("name");
+			Integer member = Integer.parseInt(request.get("member"));
+			String fname = request.get("firstname");
+			String lname = request.get("lastname");
 			String email = request.get("email");
 			
 			Staff staff = Staff.getByEmail(instructor);
 			Student student = Student.getByEmail(email);
 			if (student == null) {
-				student = new Student(name, email);
+				student = new Student(fname, lname, email, member);
 				student.setStart(staff, startDate, 0.0);
 				student.save();
 				LOG.info("Student {} added with instructor {}", email, instructor);
