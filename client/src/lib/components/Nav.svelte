@@ -34,7 +34,7 @@
 
 <div id="banner" class="banner">
   <div class=branding>
-    <div class=logo on:click={home.bind()}><img src=/WCFC-logo.jpg alt="Tux!"></div>
+    <div class=logo on:click={home.bind()}><img src=/WCFC-logo.jpg alt="WCFC"></div>
     <div class=title>WCFC Student Statistics</div>
   </div>
   {#if $user }

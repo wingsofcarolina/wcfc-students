@@ -10,7 +10,6 @@
         <td>------</td>
     {:else}
         <td>{new Date(student.startDate).toLocaleDateString("en-US")}</td>
-        <td>{student.startHours.toFixed(1)}</td>
     {/if}
     {#if student.soloDate == null}
         <td>------</td>
@@ -26,6 +25,7 @@
         <td>{new Date(student.certificateDate).toLocaleDateString("en-US")}</td>
         <td>{student.certificateHours.toFixed(1)}</td>
     {/if}
+    <td><button>Edit</button></td>
 </tr>
 
 <style>

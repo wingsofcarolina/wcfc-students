@@ -42,6 +42,7 @@
 
 <div class="presentation">
     {#if statistics}
+        <div class=start>Starting from : {new Date(statistics.startDate).toLocaleDateString("en-US")}</div>
         Number of students : {statistics.count}<br>
         Number of certificates : {statistics.certificate}<br>
         Average hours to solo : {statistics.soloAverage.toFixed(1)}<br>
@@ -49,3 +50,9 @@
     {/if}
 </div>
 
+<style>
+    .start {
+        font-size: 1.2em;
+        font-weight: bold;
+    }
+</style>

@@ -1,0 +1,17 @@
+meta {
+  name: Upload Flight Data
+  type: http
+  seq: 9
+}
+
+post {
+  url: https://ad6c-2605-a601-a6f1-3500-00-58.ngrok-free.app/api/upload
+  body: multipartForm
+  auth: none
+}
+
+body:multipart-form {
+  member: 2888
+  file: @file(/home/dwight/Projects/wcfc-students/woodie.flights)
+  checkride: 9/11/2024
+}

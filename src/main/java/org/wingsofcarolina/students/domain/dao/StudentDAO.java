@@ -1,5 +1,6 @@
 package org.wingsofcarolina.students.domain.dao;
 import java.util.Comparator;
+import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
 
@@ -68,6 +69,11 @@ public class StudentDAO extends SuperDAO {
 		Iterator<Student> it = students.iterator();
 		while (it.hasNext()) {
 			Student student = it.next();
+			Date startDate = student.getStartDate();
+			Date statDate = statistics.getStartDate();
+			if (statDate == null || startDate.before(statDate)) {
+				statistics.setStartDate(startDate);
+			}
 			if (student.getSoloHours() != null) {
 				statistics.incrementSolo();
 				statistics.updateSoloTotal(student.getSoloHours());

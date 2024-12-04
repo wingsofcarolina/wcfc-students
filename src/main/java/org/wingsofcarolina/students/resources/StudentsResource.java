@@ -46,9 +46,13 @@ import com.palantir.roboslack.api.attachments.components.Title;
 import com.dropbox.core.DbxException;
 import com.dropbox.core.v2.files.ListFolderErrorException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+
+import org.glassfish.jersey.media.multipart.FormDataContentDisposition;
+import org.glassfish.jersey.media.multipart.FormDataParam;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.wingsofcarolina.students.domain.Staff;
+import org.wingsofcarolina.students.domain.FlightRecord;
 import org.wingsofcarolina.students.domain.Role;
 import org.wingsofcarolina.students.domain.Student;
 import org.wingsofcarolina.students.domain.VerificationCode;
@@ -375,6 +379,23 @@ public class StudentsResource {
 		}
 	}
 
+	@POST
+	@Path("upload")
+	@Consumes(MediaType.MULTIPART_FORM_DATA)
+	@Produces(MediaType.APPLICATION_JSON)
+	public Response upload(
+			@FormDataParam("member") Integer member,
+			@FormDataParam("checkride") String checkride,
+			@FormDataParam("file") InputStream uploadedInputStream,
+			@FormDataParam("file") FormDataContentDisposition fileDetails)
+			throws Exception {
+		
+		FlightRecord record = new FlightRecord(member, checkride, uploadedInputStream);
+		record.save();
+
+		return Response.ok().entity("{}").build();
+	}
+	
     private static URL url(String url) {
         try {
             return new URL(url);

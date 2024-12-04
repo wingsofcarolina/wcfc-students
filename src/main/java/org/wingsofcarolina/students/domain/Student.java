@@ -35,6 +35,8 @@ public class Student {
 	private String uuid;
 	private Integer memberNumber;
 	
+	private Boolean exclude = false;
+	
 	private Boolean active;
 	private Date startDate;
 	private Double startHours;

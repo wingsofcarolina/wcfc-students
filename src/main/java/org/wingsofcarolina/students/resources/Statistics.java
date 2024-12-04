@@ -1,11 +1,22 @@
 package org.wingsofcarolina.students.resources;
 
+import java.util.Date;
+
 public class Statistics {
+	private Date startDate = new Date();
 	private Integer count = 0;
 	private Integer soloCount = 0;
 	private Double soloHours = 0.0;
 	private Integer certificateCount = 0;
 	private Double certificateHours = 0.0;
+	
+	public Date getStartDate() {
+		return startDate;
+	}
+	
+	public void setStartDate(Date date) {
+		startDate = date;
+	}
 	
 	public Integer getCount() {
 		return count;

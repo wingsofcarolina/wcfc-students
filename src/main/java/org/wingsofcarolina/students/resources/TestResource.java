@@ -1,16 +1,26 @@
 package org.wingsofcarolina.students.resources;
 
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.Reader;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Date;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
 import java.util.concurrent.TimeUnit;
 
+import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
+import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
 import javax.ws.rs.core.MediaType;
@@ -19,11 +29,16 @@ import javax.ws.rs.core.Response;
 import com.dropbox.core.DbxException;
 import com.dropbox.core.v2.files.ListFolderErrorException;
 import com.github.javafaker.Faker;
+import com.opencsv.CSVReader;
 
+import org.glassfish.jersey.media.multipart.FormDataContentDisposition;
+import org.glassfish.jersey.media.multipart.FormDataParam;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.wingsofcarolina.students.StudentsConfiguration;
 import org.wingsofcarolina.students.domain.Staff;
+import org.wingsofcarolina.students.domain.Flight;
+import org.wingsofcarolina.students.domain.FlightRecord;
 import org.wingsofcarolina.students.domain.Role;
 import org.wingsofcarolina.students.domain.Student;
 
@@ -72,8 +87,12 @@ public class TestResource {
 		staff.setMemberNumber(132);
 		staff.save();
 		new Staff("cfi@wingsofcarolina.org", staff).save();
+		staff = new Staff("sue@mydavis.com", "Sue", "Instructor", roles);
+		staff.setMemberNumber(2412);
+		staff.save();
 		
-		// Sue is staff, but not instructor
+		
+		// Sue as staff, but not instructor
 		roles = new ArrayList<Role>();
 		roles.add(Role.ADMIN);
 		staff = new Staff("sue.davis@wingsofcarolina.org", "Sue", "Davis", roles);
@@ -155,7 +174,7 @@ public class TestResource {
 	@Path("makeData")
 	@Produces(MediaType.APPLICATION_JSON)
 	public Response makeData() {
-		String[] instructors = { "dfrye@planez.co", "george.scheer@gmail.com", "dwightrfrye@gmail.com" };
+		String[] instructors = { "dfrye@planez.co", "george.scheer@gmail.com", "dwightrfrye@gmail.com", "sue@mydavis.com" };
 		Staff instructor = Staff.getByEmail(instructors[0]);
 	
 		Integer member = 9000;
@@ -168,10 +187,7 @@ public class TestResource {
 		Faker faker = new Faker();
 
 		for (int i = 0; i < hours.length; i++) {
-			instructor = Staff.getByEmail(instructors[i % 3]);
-			if (instructor == null) {
-				System.out.println("Got no instructor for : " + instructors[i%3]);
-			}
+			instructor = Staff.getByEmail(instructors[i % 4]);
 
 			String fname = faker.name().firstName();
 			String lname = faker.name().lastName();
