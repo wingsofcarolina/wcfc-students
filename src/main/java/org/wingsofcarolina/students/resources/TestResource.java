@@ -29,6 +29,7 @@ import javax.ws.rs.core.Response;
 import com.dropbox.core.DbxException;
 import com.dropbox.core.v2.files.ListFolderErrorException;
 import com.github.javafaker.Faker;
+import com.github.javafaker.Lorem;
 import com.opencsv.CSVReader;
 
 import org.glassfish.jersey.media.multipart.FormDataContentDisposition;
@@ -133,6 +134,16 @@ public class TestResource {
 		student.setCertificateDate("09/11/2024");
 		student.setCertificateHours(131.6);
 		student.save();
+		
+		// Hao Zhang
+		student = new Student("Hao", "Zhang", 2662);
+		student.setStart(instructor, "6/11/2021", 0.0);
+		student.setSoloDate("4/15/2022");
+		student.setSoloHours(49.7);
+		student.setCertificateDate("4/11/2023");
+		student.setCertificateHours(121.3);
+		student.setNote("Checkride rescheduled twice due to COVID");
+		student.save();
 
         // Nicole and Junior only get one instructor
 		student = new Student("Nicole", "Caruso", 2911);
@@ -201,6 +212,8 @@ public class TestResource {
 			student.setSoloDate(ldate.plusMonths(7).format(formatter));
 			student.setCertificateHours(hours[i]);
 			student.setCertificateDate(ldate.plusMonths(12).format(formatter));
+			
+			student.setNote(faker.lorem().sentence());
 			
 			student.save();
 			

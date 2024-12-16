@@ -3,8 +3,6 @@
     import { notifier } from '@beyonk/svelte-notifications'
     import { goto } from "$app/navigation";
 
-    export const prerender = true;
-
     let statistics = null;
 
     // When this page is mounted set the global server

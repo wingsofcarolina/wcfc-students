@@ -86,6 +86,7 @@
 			<div class="contact_block">
 				<div class="contact_info">
 					<div class="contact_row">
+						<!-- svelte-ignore a11y_autofocus -->
 						<input id="email" type="text" name="email" placeholder="Email"
 						size=40 bind:value={email} autofocus>
 					</div>

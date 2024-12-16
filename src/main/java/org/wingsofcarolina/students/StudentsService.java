@@ -11,7 +11,7 @@ import org.knowm.dropwizard.sundial.SundialBundle;
 import org.knowm.dropwizard.sundial.SundialConfiguration;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
+import org.wingsofcarolina.students.authentication.AuthUtils;
 import org.wingsofcarolina.students.common.RuntimeExceptionMapper;
 import org.wingsofcarolina.students.email.EmailUtils;
 import org.wingsofcarolina.students.healthcheck.MinimalHealthCheck;
@@ -81,6 +81,11 @@ public class StudentsService extends Application<StudentsConfiguration> {
 		
 		// Make sure the email class knows the right server to reference
 		EmailUtils.initialize(config.getSsServer());
+		
+		// See if we want a mock user
+		if (config.getMockAdmin()) {
+			AuthUtils.setMockUser(config.getMockUser());
+		}
 
 		// Set exception mappers
 		if (config.getMode().contentEquals("PROD")) {

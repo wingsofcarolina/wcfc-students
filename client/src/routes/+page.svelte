@@ -3,8 +3,6 @@
     import { user } from '$lib/store.js'
     import { goto } from "$app/navigation";
 
-    export const prerender = true;
-
     let students = null;
     let statistics = null;
 

@@ -26,6 +26,8 @@ public class AuthUtils {
 	private static final Logger LOG = LoggerFactory.getLogger(AuthUtils.class);
 
 	private static AuthUtils instance = null;
+
+	private static Staff mockUser = null;
 	
 	// For SecretKeySpec generation
 	private String algorithm = "HmacSHA512";
@@ -53,6 +55,11 @@ public class AuthUtils {
 		return instance;
 	}
 
+	public static void setMockUser(String mockUserString) {
+		mockUser = Staff.getByEmail(mockUserString.substring(mockUserString.indexOf(':') + 1));
+		LOG.info(mockUser.toString());
+	}
+	
 	// The following header hack is due to (a) Chrome demanding SameSite be set
 	// and (b) NewCookie having no way to freaking do that. WTF people? So instead
 	// of using the .cookie() call on the Response the cookie gets turned into a
@@ -116,16 +123,20 @@ public class AuthUtils {
 	}
 	
 	public Staff getStaffFromCookie(Cookie cookie) {
-		Staff staff = null;
-		
-		if (cookie != null) {
-			Jws<Claims> claims = decodeCookie(cookie);
-			Claims body = claims.getBody();
-			String uuid = (String) body.get("userId");
+		if (mockUser != null) {
+			return mockUser;
+		} else {
+			Staff staff = null;
 			
-			staff = Staff.getByUUID(uuid);
+			if (cookie != null) {
+				Jws<Claims> claims = decodeCookie(cookie);
+				Claims body = claims.getBody();
+				String uuid = (String) body.get("userId");
+				
+				staff = Staff.getByUUID(uuid);
+			}
+			return staff;
 		}
-		return staff;
 	}
 
 	public User getUserFromCookie(Cookie cookie) {

@@ -3,10 +3,10 @@ package org.wingsofcarolina.students.domain;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import java.util.Locale;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
@@ -34,6 +34,7 @@ public class Student {
 	private String lname;
 	private String uuid;
 	private Integer memberNumber;
+	private String note;
 	
 	private Boolean exclude = false;
 	
@@ -118,10 +119,30 @@ public class Student {
 	}
 	
 	private Date convertToDate(String date) {
-		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MM/dd/yyyy", Locale.ENGLISH);
-        LocalDate localdate = LocalDate.parse(date, formatter);
+		LocalDate localdate = parseDate(date);
 	    return Date.from(localdate.atStartOfDay(ZoneId.systemDefault()).toInstant());
 	}
+	
+	public static LocalDate parseDate(String dateString) {
+		LocalDate d;
+		
+		DateTimeFormatter formatter1 = DateTimeFormatter.ofPattern("M/d/yyyy hh:mm:ss a");
+		DateTimeFormatter formatter2 = DateTimeFormatter.ofPattern("M/d/yyyy h:mm:ss a");
+		DateTimeFormatter formatter3 = DateTimeFormatter.ofPattern("M/d/yyyy");
+		
+		try {
+			d = LocalDate.parse(dateString, formatter1);
+		} catch (DateTimeParseException e1) {
+			try {
+				d = LocalDate.parse(dateString, formatter2);
+			} catch (DateTimeParseException e2) {
+				d = LocalDate.parse(dateString, formatter3);
+			}
+		}
+		
+		return d;
+	}
+	
 	
 	public Double getStartHours() {
 		return startHours;
@@ -169,6 +190,30 @@ public class Student {
 
 	public void setCertificateHours(Double certificateHours) {
 		this.certificateHours = certificateHours;
+	}
+
+	public String getNote() {
+		return note;
+	}
+
+	public void setNote(String note) {
+		this.note = note;
+	}
+
+	public Boolean getExclude() {
+		return exclude;
+	}
+
+	public void setExclude(Boolean exclude) {
+		this.exclude = exclude;
+	}
+
+	public Boolean getActive() {
+		return active;
+	}
+
+	public void setActive(Boolean active) {
+		this.active = active;
 	}
 
 	public Boolean isAdmin() {
@@ -223,6 +268,11 @@ public class Student {
 		}
 	}
 	
+
+	public boolean studentFor(Staff staff) {
+		return staff.getMemberNumber() == instructor.getMemberNumber();
+	}
+	
 	/**
 	 * Get a diff between two dates
 	 * @param date1 the oldest date
@@ -274,11 +324,6 @@ public class Student {
 	
 	public void delete() {
 		dao.delete(this);
-	}
-
-	public static Student getByMember(String member) {
-		// TODO Auto-generated method stub
-		return null;
 	}
 	
 	@Override

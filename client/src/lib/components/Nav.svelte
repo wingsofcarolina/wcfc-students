@@ -45,10 +45,10 @@
 </div>
 <div class="nav">
    <div class="left"><a class:selected='{$page.url.pathname === "/statistics/"}' href='/statistics/'>statistics</a></div>
-   {#if $user && $user.instructor == true}
+   {#if $user && $user.instructor === true}
    <div class="left"><a class:selected='{$page.url.pathname === "/students/"}' href='/students/'>students</a></div>
    {/if}
-    {#if $user && $user.admin == true}
+    {#if $user && $user.admin === true}
     <div class="left"><a class:selected='{$page.url.pathname === "/manage/"}' href='/manage/'>manage</a></div>
 		{/if}    
 		<div class="left"><a class:selected='{$page.url.pathname === "/about/"}' href='/about/'>about</a></div>

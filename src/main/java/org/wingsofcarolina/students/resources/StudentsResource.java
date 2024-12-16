@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.Enumeration;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.jar.Attributes;
@@ -128,38 +129,19 @@ public class StudentsResource {
 	public Response user(@CookieParam("wcfc.students.token") Cookie cookie) {
         Map<String, Object> reply = new HashMap<String, Object>();
 
-        if (authEnabled) {
-	        User user = authUtils.getUserFromCookie(cookie);
+        User user = authUtils.getUserFromCookie(cookie);
+        
+        if (user != null) {
+	        reply.put("name", user.getFirstName() + " " + user.getLastName());
+	        reply.put("email", user.getEmail());
+	        reply.put("admin", user.isAdmin());
+	        reply.put("instructor", user.isInstructor());
+	        reply.put("uuid", user.getUUID());
 	        
-	        if (user != null) {
-		        reply.put("name", user.getFirstName() + " " + user.getLastName());
-		        reply.put("email", user.getEmail());
-		        reply.put("admin", user.isAdmin());
-		        reply.put("instructor", user.isInstructor());
-		        reply.put("uuid", user.getUUID());
-		        
-		        return Response.ok().entity(reply).build();
-	        } else {
-	        	return Response.status(404).build();
-	        }
-		} else {
-			if (mockUser != null) {
-				String[] fields = mockUser.split(":");
-				reply.put("name", fields[0]);
-				reply.put("email", fields[1]);
-			} else {
-		        reply.put("name", "Anonymous");
-		        reply.put("email", "nobody@wingsofcarolina.org");
-			}
-	        if (mockAdmin) {
-	        	reply.put("admin", true);
-	        } else {
-	        	reply.put("admin", false);
-	        }
-	        reply.put("uuid", "0000-0000-0000-0000-0000");
-
 	        return Response.ok().entity(reply).build();
-		}
+        } else {
+        	return Response.status(404).build();
+        }
 	}
 
 	@POST
@@ -262,7 +244,7 @@ public class StudentsResource {
 		if (user != null ) {
 			LOG.info("User {} / {} logged out.", user.getFirstName() + " " + user.getLastName(), user.getEmail());
 		}
-		return Response.seeOther(new URI(config.getSsServer())).header("Set-Cookie", AuthUtils.instance().removeCookie()).build();
+		return Response.ok().header("Set-Cookie", AuthUtils.instance().removeCookie()).build();
 	}
 	
 	@POST
@@ -292,7 +274,7 @@ public class StudentsResource {
 	@Path("staff")
 	@Produces(MediaType.APPLICATION_JSON)
 	public Response getStaff(@CookieParam("wcfc.students.token") Cookie cookie) {
-		User user = AuthUtils.instance().getUserFromCookie(cookie);
+		Staff user = AuthUtils.instance().getStaffFromCookie(cookie);
 		if (user != null && user.isAdmin()) {
 			List<Staff> staff = Staff.getAll();
 			return Response.ok().entity(staff).build();
@@ -301,6 +283,26 @@ public class StudentsResource {
 		}
 	}
 	
+	@GET
+	@Path("instructors")
+	@Produces(MediaType.APPLICATION_JSON)
+	public Response getInstructors(@CookieParam("wcfc.students.token") Cookie cookie) {
+		Staff user = AuthUtils.instance().getStaffFromCookie(cookie);
+		if (user != null && user.isAdmin()) {
+			List<Staff> staff = Staff.getAll();
+			Iterator<Staff> it = staff.iterator();
+			while (it.hasNext()) {
+				Staff person = it.next();
+				if ( ! person.getRoles().contains(Role.INSTRUCTOR)) {
+					it.remove();
+				}
+			}
+			return Response.ok().entity(staff).build();
+		} else {
+			return Response.status(401).build();
+		}
+	}
+
 	@GET
 	@Path("statistics")
 	@Produces(MediaType.APPLICATION_JSON)
@@ -327,15 +329,33 @@ public class StudentsResource {
 			return Response.status(404).build();
 		}
 	}
-	
+
+	@GET
+	@Path("student/{member}")
+	@Produces(MediaType.APPLICATION_JSON)
+	public Response getStudents(@CookieParam("wcfc.students.token") Cookie cookie,
+			@PathParam("member") Integer member) {
+		Staff staff = AuthUtils.instance().getStaffFromCookie(cookie);
+		if (staff != null) {
+			Student student = Student.getByMemberNumber(member);
+			if (student != null && student.studentFor(staff)) {
+				return Response.ok().entity(student).build();
+			} else {
+				return Response.status(404).build();
+			}
+		} else {
+			return Response.status(404).build();
+		}
+	}
+
 	@DELETE
-	@Path("student/{id}")
+	@Path("student/{member}")
 	@Produces(MediaType.APPLICATION_JSON)
 	public Response deleteStudent(@CookieParam("wcfc.students.token") Cookie cookie,
-			@PathParam("member") String member) {
+			@PathParam("member") Integer member) {
 		User user = AuthUtils.instance().getUserFromCookie(cookie);
 		if (user != null && user.isAdmin() == true) {
-			Student student = Student.getByMember(member);
+			Student student = Student.getByMemberNumber(member);
 			if (student != null) {
 				student.delete();
 				return Response.ok().build();

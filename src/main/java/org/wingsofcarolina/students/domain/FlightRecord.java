@@ -141,7 +141,6 @@ public class FlightRecord {
 	}
 	
     public static Double median(List<Long> values) {
-    	Long value;
         Collections.sort(values);
 
         if (values.size() % 2 == 1) {

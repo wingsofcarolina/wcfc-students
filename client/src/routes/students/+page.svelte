@@ -1,14 +1,15 @@
 <script>
     import { onMount } from "svelte";
+    import { goto } from "$app/navigation";
     import { notifier } from '@beyonk/svelte-notifications'
     import { user } from '$lib/store.js'
     import Students from '$lib/components/Students.svelte'
-    import { goto } from "$app/navigation";
+    import StudentInput from '$lib/components/StudentInput.svelte'
 
-    export const prerender = true;
+    let students = $state(null);
+    let instructor = $state(null);
 
-    let students = null;
-    let instructor = null;
+    let memberId = $state(null);
 
     // When this page is mounted set the global server
     // value, get a question, and then also get the
@@ -49,16 +50,20 @@
     <title>WCFC Student Statistics</title>
 </svelte:head>
 
-<div class="presentation">
-    {#if $user && students}
-        <div class='instructor'>{instructor.firstName} {instructor.lastName}</div>
-        <Students students={students} />
-    {/if}
-</div>
+{#if memberId === null}
+    <div class="presentation">
+        {#if $user && students}
+            <div class='instructor'>{instructor.firstName} {instructor.lastName}</div>
+            <Students students={students} bind:memberId={memberId} />
+        {/if}
+    </div>
+{:else}
+    <StudentInput bind:memberId={memberId} />
+{/if}
 
 <style>
     .instructor {
         font-size: 2.0em;
-        padding-bottom: 10px;;
+        padding-bottom: 10px;
     }
 </style>
