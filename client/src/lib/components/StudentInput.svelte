@@ -1,12 +1,15 @@
 <script>
-    import { onMount } from "svelte";
-    import { user } from '$lib/store.js'
-    import { notifier } from '@beyonk/svelte-notifications'
+	import { onMount } from 'svelte';
+	import { user } from '$lib/store.js';
+	import { notifier } from '@beyonk/svelte-notifications';
 
-    let { memberId = $bindable() } = $props();
+	let { memberId = $bindable() } = $props();
 
-    let admin = $state(false);
-    let newstudent = $state(true);
+    let instructors = $state([]);
+    let selected = $state();
+
+	let admin = $state(false);
+	let newstudent = $state(true);
 
 	let fname = $state(null);
 	let lname = $state(null);
@@ -17,173 +20,299 @@
 	let certificateDate = $state(null);
 	let certificateHours = $state(null);
 
-    let active = $state(true);
-    let exclude = $state(false);
-    let note = $state(null);
-    
-    onMount(async () => {
-        console.log($user);
-        admin = $user.admin;
-        if ( memberId ) loadStudent();
-    });
+	let active = $state(true);
+	let exclude = $state(false);
+	let note = $state(null);
 
-    async function loadStudent() {
-        if (memberId) {
-            const response = await fetch('/api/student/' + memberId, {
-                withCredentials: true,
-            });
-            if (response.ok) {
-                let student = await response.json();
-                console.log('Student : ', student);
+	onMount(async () => {
+		admin = $user.admin;
+        loadInstructors();
+		if (memberId) loadStudent();
+	});
 
-                fname = student.firstName;
-                lname = student.lastName;
-
-                if (admin === true) {
-                    startDate = getFormattedDate(student.startDate, true);
-                } else {
-                    startDate = getFormattedDate(student.startDate, false);
-                }
-                startHours = Math.round((student.startHours + Number.EPSILON) * 100) / 100;
-
-                soloDate = getFormattedDate(student.soloDate, true);
-                soloHours = Math.round((student.soloHours + Number.EPSILON) * 100) / 100;
-
-                certificateDate = getFormattedDate(student.certificateDate, true);
-                certificateHours = Math.round((student.certificateHours + Number.EPSILON) * 100) / 100;
-
-                active = student.active;
-                exclude = student.exclude;
-                note = student.note;
-                newstudent = false;
-            } else {
-                notifier.info('Creating new student');
-                clearStudent();
-            }
-        }
-    }
-
-    function createNew() {
-        console.log('createNew()');
-    }
-
-    function updateExisting() {
-        console.log('updateExisting()');
-    }
-
-    function clearStudent() {
-        console.log('clearStudent()');
-        fname = null;
-        lname = null;
-        startDate = null;
-        startHours = null;
-        soloDate = null;
-        soloHours = null;
-        certificateDate = null;
-        certificateHours = null;
-        active = true;
-        exclude = false;
-        note = null;
-        newstudent = true;
-    }
-
-    function handleKeydown(e) {
-        if (!e) e = window.event;
-        var keyCode = e.code || e.key;
-        if (keyCode == 'Enter' || keyCode == 'NumpadEnter') {
-            loadStudent();
-        }
-    }
-
-    function getFormattedDate(epoch, picker) {
-        if (epoch === null) {
-            return null;
+    async function loadInstructors() {
+        const response = await fetch('/api/instructors', {
+            withCredentials: true
+        });
+        if (response.ok) {
+            let reply = await response.json();
+            let list = [];
+            reply.forEach(instructor => {
+                var entry = {id: instructor.memberNumber, name: instructor.firstName + " " + instructor.lastName};
+                list.push(entry);
+            })
+            instructors = list;
         } else {
-            var date = new Date(epoch);
-            var year = date.getFullYear();
-
-            var month = (1 + date.getMonth()).toString();
-            month = month.length > 1 ? month : '0' + month;
-
-            var day = date.getDate().toString();
-            day = day.length > 1 ? day : '0' + day;
-        
-            if (picker == true)
-                return year + '-' + month + '-' + day;
-            else
-                return month + '-' + day + '-' + year;
+            notifier.danger('No instructors found!');
         }
-    }
+	}
+
+	async function loadStudent() {
+		if (memberId) {
+			const response = await fetch('/api/student/' + memberId, {
+				withCredentials: true
+			});
+			if (response.ok) {
+				let student = await response.json();
+                console.log(student);
+
+				fname = student.firstName;
+				lname = student.lastName;
+
+				if (admin === true) {
+					startDate = getFormattedDate(student.startDate, true);
+				} else {
+					startDate = getFormattedDate(student.startDate, false);
+				}
+				startHours = Math.round((student.startHours + Number.EPSILON) * 100) / 100;
+
+				soloDate = getFormattedDate(student.soloDate, true);
+				soloHours = Math.round((student.soloHours + Number.EPSILON) * 100) / 100;
+
+				certificateDate = getFormattedDate(student.certificateDate, true);
+				certificateHours = Math.round((student.certificateHours + Number.EPSILON) * 100) / 100;
+
+				active = student.active;
+				exclude = student.exclude;
+				note = student.note;
+                selected = instructors.find((item) => item.id == student.instructor.memberNumber)
+				newstudent = false;
+			} else {
+				notifier.info('Creating new student');
+				clearStudent();
+			}
+		}
+	}
+
+	function createNew() {
+		console.log('createNew()');
+        console.log('selected : ', selected);
+        clearStudent();
+	}
+
+	function updateExisting() {
+		console.log('updateExisting()');
+        console.log('selected : ', selected);
+        clearStudent();
+	}
+
+	function clearStudent() {
+		console.log('clearStudent()');
+		fname = null;
+		lname = null;
+		startDate = null;
+		startHours = null;
+		soloDate = null;
+		soloHours = null;
+		certificateDate = null;
+		certificateHours = null;
+		active = true;
+		exclude = false;
+		note = null;
+		newstudent = true;
+	}
+
+	function handleKeydown(e) {
+		if (!e) e = window.event;
+		var keyCode = e.code || e.key;
+		if (keyCode == 'Enter' || keyCode == 'NumpadEnter') {
+			loadStudent();
+		}
+	}
+
+	function getFormattedDate(epoch, picker) {
+		if (epoch === null) {
+			return null;
+		} else {
+			var date = new Date(epoch);
+			var year = date.getFullYear();
+
+			var month = (1 + date.getMonth()).toString();
+			month = month.length > 1 ? month : '0' + month;
+
+			var day = date.getDate().toString();
+			day = day.length > 1 ? day : '0' + day;
+
+			if (picker == true) return year + '-' + month + '-' + day;
+			else return month + '-' + day + '-' + year;
+		}
+	}
+
+	function help(toggle) {
+		var y = document.getElementsByClassName('uploadHelp');
+		if (toggle) {
+			// Turn on the display
+			y[0].style.visibility = 'visible';
+		} else {
+			// Turn off the display
+			y[0].style.visibility = 'hidden';
+		}
+	}
+
+	function closeonescape(e) {
+		if (!e) e = window.event;
+		var keyCode = e.code || e.key;
+		if (keyCode == 'Escape') {
+			help(false);
+		}
+	}
 </script>
 
+<svelte:window on:keydown={(e) => closeonescape(e)} />
+
 {#if $user && admin === true}
-    <div class=member>
-        Member Id : <input bind:value={memberId} onkeydown={e=>handleKeydown(e)} />
-    </div>
+	<div class="member">
+		Member Id : <input id=memberId bind:value={memberId} onkeydown={(e) => handleKeydown(e)} />
+	</div>
 {/if}
 
 <div>
-    <table>
-        <tbody>
-            {#if $user && admin === true}
-                <tr><td>First Name :</td><td><input name="firstName" bind:value={fname}/></td></tr>
-                <tr><td>Last Name :</td><td><input name="lastName" bind:value={lname}/></td></tr>
-                <tr><td>Start Date :</td><td><input type="date" bind:value={startDate}/></td>
-                    <td>Start Hours :</td><td><input type="number" bind:value={startHours} /></td></tr>
-            {:else}
-                <tr><td>Name :</td><td>{fname} {lname}</td></tr>
-                <tr><td>Start Date :</td><td>{startDate}</td>
-                    <td>Start Hours :</td><td>{startHours}</td></tr>
-            {/if}
-            <tr><td>Solo Date :</td><td><input type="date" bind:value={soloDate}/></td>
-                <td>Solo Hours :</td><td><input type="number" bind:value={soloHours} /></td></tr>
-            <tr><td>Checkride Date :</td><td><input type="date" bind:value={certificateDate}/></td>
-                <td>Checkride Hours :</td><td><input type="number" bind:value={certificateHours} /></td></tr>
+	<table>
+		<tbody>
+			{#if $user && admin === true}
+				<tr><td>First Name :</td><td><input name="firstName" bind:value={fname} /></td></tr>
+				<tr><td>Last Name :</td><td><input name="lastName" bind:value={lname} /></td></tr>
+				<tr><td>Start Date :</td><td><input type="date" bind:value={startDate} /></td>
+					<td>Start Hours :</td><td><input type="number" bind:value={startHours} /></td></tr>
+			{:else}
+				<tr><td>Name :</td><td>{fname} {lname}</td></tr>
+				<tr><td>Start Date :</td><td>{startDate}</td>
+					<td>Start Hours :</td><td>{startHours}</td></tr>
+			{/if}
+			<tr><td>Solo Date :</td><td><input type="date" bind:value={soloDate} /></td>
+				<td>Solo Hours :</td><td><input type="number" bind:value={soloHours} /></td></tr>
+			<tr><td>Checkride Date :</td><td><input type="date" bind:value={certificateDate} /></td>
+				<td>Checkride Hours :</td><td><input type="number" bind:value={certificateHours} /></td></tr>
 
-            {#if $user && admin === true}
-                <tr><td colspan=4 class=heading>Administrative Use Only</td></tr>
-                <tr><td>Active student :</td><td><input type=checkbox bind:value={active} bind:checked={active} /></td>
-                    <td>Exclude from stats:</td><td><input type=checkbox bind:value={exclude} bind:checked={exclude} /></td></tr>
-                <tr><td class=note>Note : </td><td colspan=3><textarea rows="4" cols="50"></textarea></td></tr>
-            {/if}
-        </tbody>
-    </table>
-    {#if newstudent === true}
-        <button disabled={memberId === null} onclick={() => {memberId = null; createNew()}}>Create New Student</button>
-    {:else}
-        <button onclick={() => {memberId = null; updateExisting()}}>Update Existing Student</button>
-    {/if}
-    <button onclick={() => {memberId = null; clearStudent()}}>Clear/cancel Student</button>
+			{#if $user && admin === true}
+				<tr><td colspan="4" class="heading">Administrative Use Only</td></tr>
+				<tr><td>Active student :</td>
+                    <td><input type="checkbox" bind:value={active} bind:checked={active} /></td>
+					<td>Exclude from stats:</td><td><input type="checkbox" bind:value={exclude} bind:checked={exclude} /></td>
+                </tr>
 
-    {#if $user && admin === true}
-        <div class=heading>Upload Flight History</div>
-        <p>If a student has completed their training, upload the flight history taken from MyFBO.
-            The history is retrieved using the script entitled "dfrye - One Member's Flights". It
-            must be 'groomed' such that it has ONLY the one member's flights included.
-        </p>
-        <button disabled={certificateDate === null}>
-            Upload {fname} {lname} Flight History
+                <tr><td class="note">Instructor : </td>
+                    <td>
+                        <select bind:value={selected}>
+                            {#each instructors as item}
+                                <option value={item}>{item.name}</option>
+                            {/each}
+                        </select>
+                    </td>
+                </tr>
+
+				<tr>
+                    <td class="note">Note : </td>
+                    <td colspan="3"><textarea bind:value={note} rows="4" cols="50"></textarea></td>
+                </tr>
+			{/if}
+		</tbody>
+	</table>
+	{#if newstudent === true}
+		<button disabled={memberId === null} onclick={() => {memberId = null; createNew(); }}>
+            Create New Student
         </button>
-    {/if}
+	{:else}
+		<button onclick={() => {memberId = null;updateExisting();}}>
+            Update Existing Student
+        </button>
+	{/if}
+	<button onclick={() => {memberId = null;clearStudent();}}>
+        Clear/cancel Student
+    </button>
+
+	{#if $user && admin === true}
+		<div class="heading">Upload Flight History <span class="helper" onclick={help(true)}>
+            <img src="/question.png" /></span>
+		</div>
+
+		<button disabled={certificateDate === null}>
+			Upload {fname}{lname} Flight History
+		</button>
+	{/if}
+</div>
+
+<div class="uploadHelp">
+	<div class="close" onclick={help(false)}><img src="/close.png" /></div>
+	<div class="helptitle">Flight Upload</div>
+	<p>
+		If a student has completed their training, upload the flight history taken from MyFBO. The
+		history is retrieved using the script entitled
+        "<span class="title">dfrye - One Member's Flights</span>".
+        The results must be 'groomed' such that it has ONLY the one member's flights included.
+	</p>
+	<p>
+		The ability of MyFBO to generate the needed report is limited. The script allows only you to
+		specify a range of last names. Therefore if there are people with the same last name (i.e.
+		'Smith') you will have to select out ONLY those records that are for the student whose data you
+		are wishing to upload. Therefore you can use a tool, such as the Linux 'grep' tool, to select
+		ONLY those records which match the student in question, hopefully by selecting the records with
+		the appropriate first name.
+	</p>
+	<p>
+		However, even that has limits as it is possible that we may have two members with the same first
+		and last names. In that case identify the MyFBO "customer number" and use that to select only
+		the records for the student you are targeting.
+	</p>
+	<p>
+		Yes, this is a pain. No, there is no better option. No, I don't know a tool you can use to
+		select the right records on Windows. Go ask a Windows geek. :)
+	</p>
 </div>
 
 <style>
-    input[type=number] {
-        width: 5em;
-    }
-    button {
-        margin-top: 20px;
-    }
-    .heading {
-        font-size: 1.2em;
-        color: lightskyblue;
-        padding-top: 2.0em;
-        padding-bottom: 0.5em;
-    }
-    .member {
-        margin-bottom: 20px;
-    }
-    .note {
-        vertical-align: top;
-    }
+	input[type='number'] {
+		width: 5em;
+	}
+	button {
+		margin-top: 20px;
+	}
+	.title {
+		font-weight: bold;
+	}
+	.heading {
+		font-size: 1.2em;
+		color: rgb(135, 206, 250);
+		padding-top: 2em;
+		padding-bottom: 0.5em;
+	}
+	.helptitle {
+		text-align: center;
+		text-decoration: underline;
+		font-size: 2em;
+		color: rgb(135, 206, 250);
+		padding-top: 2em;
+		padding-bottom: 0.5em;
+	}
+	.member {
+		margin-bottom: 20px;
+	}
+	.note {
+		vertical-align: top;
+	}
+	.helper {
+		color: black;
+		margin-left: 10px;
+	}
+	.close {
+		float: right;
+		margin: 20px;
+	}
+	.uploadHelp {
+		visibility: hidden;
+		position: fixed;
+		width: 60%;
+		height: 60%;
+		left: 50%;
+		top: 50%;
+		transform: translate(-50%, -50%);
+		border-radius: 25px;
+		background: rgba(255, 255, 255, 1);
+		border: 3px solid rgb(135, 206, 250);
+	}
+	.uploadHelp p {
+		margin-left: 30px;
+		margin-right: 30px;
+		margin-bottom: 5px;
+	}
 </style>

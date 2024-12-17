@@ -38,6 +38,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.wingsofcarolina.students.StudentsConfiguration;
 import org.wingsofcarolina.students.domain.Staff;
+import org.wingsofcarolina.students.domain.Alias;
 import org.wingsofcarolina.students.domain.Flight;
 import org.wingsofcarolina.students.domain.FlightRecord;
 import org.wingsofcarolina.students.domain.Role;
@@ -67,6 +68,7 @@ public class TestResource {
 		makeAdmins();
 		makeUsers();
 		makeStudents();
+		makeData();
 
 		return Response.ok().entity("{}").build();
 	}
@@ -76,6 +78,7 @@ public class TestResource {
 	@Produces(MediaType.APPLICATION_JSON)
 	public Response makeAdmins() {
 		Staff staff;
+		Alias alias;
 		
 		List<Role> roles = new ArrayList<Role>();
 		roles.add(Role.ADMIN);
@@ -87,11 +90,11 @@ public class TestResource {
 		staff = new Staff("george.scheer@gmail.com", "George", "Scheer", roles);
 		staff.setMemberNumber(132);
 		staff.save();
-		new Staff("cfi@wingsofcarolina.org", staff).save();
+		alias = new Alias("cfi@wingsofcarolina.org", staff);
+		alias.save();
 		staff = new Staff("sue@mydavis.com", "Sue", "Instructor", roles);
 		staff.setMemberNumber(2412);
 		staff.save();
-		
 		
 		// Sue as staff, but not instructor
 		roles = new ArrayList<Role>();
@@ -99,7 +102,6 @@ public class TestResource {
 		staff = new Staff("sue.davis@wingsofcarolina.org", "Sue", "Davis", roles);
 		staff.setMemberNumber(2412);
 		staff.save();
-		new Staff("bookkeeper@wingsofcarolina.org", staff).save();
 		
 		staff = new Staff("snowlprd018@gmail.com", "Admin", "Only", roles);
 		staff.setMemberNumber(9998);
@@ -114,7 +116,9 @@ public class TestResource {
 	public Response makeUsers() {
 		List<Role> roles = new ArrayList<Role>();
 		roles.add(Role.INSTRUCTOR);
-		new Staff("dwightrfrye@gmail.com", "John Q.", "Instructor", roles).save();
+		Staff staff = new Staff("dwightrfrye@gmail.com", "John Q.", "Instructor", roles);
+		staff.setMemberNumber(9997);
+		staff.save();
 
 		return Response.ok().entity("{}").build();
 	}

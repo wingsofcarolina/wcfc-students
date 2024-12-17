@@ -1,10 +1,8 @@
 package org.wingsofcarolina.students.resources;
 
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.MalformedURLException;
-import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.time.LocalDateTime;
@@ -12,7 +10,6 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -30,7 +27,6 @@ import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.Produces;
-import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.Cookie;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.NewCookie;
@@ -46,8 +42,6 @@ import com.palantir.roboslack.api.attachments.components.Footer;
 import com.palantir.roboslack.api.attachments.components.Title;
 import com.dropbox.core.DbxException;
 import com.dropbox.core.v2.files.ListFolderErrorException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import org.glassfish.jersey.media.multipart.FormDataContentDisposition;
 import org.glassfish.jersey.media.multipart.FormDataParam;
 import org.slf4j.Logger;
@@ -63,7 +57,6 @@ import org.wingsofcarolina.students.slack.Slack;
 import org.wingsofcarolina.students.slack.SlackAuthService;
 import org.wingsofcarolina.students.StudentsConfiguration;
 import org.wingsofcarolina.students.authentication.AuthUtils;
-import org.wingsofcarolina.students.common.APIException;
 
 /**
  * @author dwight
@@ -83,26 +76,13 @@ public class StudentsResource {
 	private SlackAuthService slackAuth;
 
 	private AuthUtils authUtils;
-	private boolean authEnabled = false;
-	private boolean mockAdmin = false;
-	private String mockUser = null;
 	
-	private ObjectMapper mapper;
-
 	@SuppressWarnings("static-access")
 	public StudentsResource(StudentsConfiguration config) throws IOException, ListFolderErrorException, DbxException {
 		this.config = config;
 		
-		// See if we have turned auth on
-		authEnabled = config.getAuth();
-		mockAdmin = config.getMockAdmin();
-		mockUser = config.getMockUser();
-		
 		// Get authorization utils object instance
 		authUtils = AuthUtils.instance();
-		
-		// For JSON serialization/deserialization
-		mapper = new ObjectMapper();
 		
 		// Get the startup date/time format in GMT
 		dateFormatGmt = DateTimeFormatter.ofPattern("yyyy/MM/dd - HH:mm:ss z");
@@ -338,14 +318,15 @@ public class StudentsResource {
 		Staff staff = AuthUtils.instance().getStaffFromCookie(cookie);
 		if (staff != null) {
 			Student student = Student.getByMemberNumber(member);
-			if (student != null && student.studentFor(staff)) {
-				return Response.ok().entity(student).build();
-			} else {
-				return Response.status(404).build();
+			if (student != null) {
+				if (staff.isAdmin() || student.studentFor(staff)) {
+					return Response.ok().entity(student).build();
+				} else {
+					return Response.status(404).build();
+				}
 			}
-		} else {
-			return Response.status(404).build();
 		}
+		return Response.status(404).build();
 	}
 
 	@DELETE

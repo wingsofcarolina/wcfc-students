@@ -9,6 +9,8 @@
 	let warning = false;
 
 	onMount(function() {
+		var ele = document.getElementById('email');
+		ele.focus();
 	});
 
 	const sendMessage = async () => {
@@ -88,7 +90,7 @@
 					<div class="contact_row">
 						<!-- svelte-ignore a11y_autofocus -->
 						<input id="email" type="text" name="email" placeholder="Email"
-						size=40 bind:value={email} autofocus>
+						size=40 bind:value={email}>
 					</div>
 					<input id="submit" type="submit" value="Submit Login" on:click={() => sendMessage()} >
 				</div>

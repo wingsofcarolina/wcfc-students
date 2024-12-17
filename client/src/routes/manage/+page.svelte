@@ -1,15 +1,13 @@
 <script>
-    import { onMount } from "svelte";
-    import { goto } from "$app/navigation";
-    import { notifier } from '@beyonk/svelte-notifications'
-    import { user } from '$lib/store.js'
-    import Tabs from "$lib/components/Tabs.svelte";
-    import StudentTab from "$lib/components/StudentTab.svelte";
-    import InstructorTab from "$lib/components/InstructorTab.svelte";
+	import { onMount } from 'svelte';
+  import { user } from '$lib/store.js'
+  import Tabs from "$lib/components/Tabs.svelte";
+  import StudentTab from "$lib/components/StudentTab.svelte";
+  import InstructorTab from "$lib/components/InstructorTab.svelte";
 
-    onMount(async () => {
-        if ( $user && $user.admin != true ) goto('/');
-    });
+  onMount(async () => {
+    if ( $user && $user.admin != true ) goto('/');
+  });
 
       // List of tab items with labels, values and assigned components
   let items = [

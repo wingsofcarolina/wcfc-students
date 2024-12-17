@@ -328,6 +328,6 @@ public class Student {
 	
 	@Override
 	public String toString() {
-		return "Student [userId=" + userId + ", fname=" + fname + ", lname=" + lname + ", uuid=" + uuid +  "]";
+		return "Student [memberNumber=" + memberNumber + ", fname=" + fname + ", lname=" + lname + ", uuid=" + uuid +  "]";
 	}
 }

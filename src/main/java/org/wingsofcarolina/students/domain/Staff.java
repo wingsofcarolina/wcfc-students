@@ -46,15 +46,6 @@ public class Staff {
 		this.uuid = UUID.randomUUID().toString();
 		this.userId = Persistence.instance().getID(ID_KEY, 1000);
 	}
-	
-	public Staff(String email, Staff admin) {
-		this.email = email;
-		this.fname = admin.getFirstName();
-		this.lname = admin.getLastName();
-		this.roles = admin.getRoles();
-		this.uuid = admin.getUUID();
-		this.userId = Persistence.instance().getID(ID_KEY, 1000);
-	}
 
 	public long getId() {
 		return userId;
@@ -69,9 +60,8 @@ public class Staff {
 	}
 	
 
-	public void setMemberNumber(int i) {
-		// TODO Auto-generated method stub
-		
+	public void setMemberNumber(int memberNumber) {
+		this.memberNumber = memberNumber;
 	}
 	
 	public Integer getMemberNumber() {
