@@ -249,8 +249,10 @@
     </button>
 
 	{#if $user && admin === true}
-		<div class="heading">Upload Flight History <span class="helper" onclick={popup('uploadHelp', true)}>
-            <img src="/question.png" /></span>
+		<div class="heading">Upload Flight History
+            <span class="helper" onclick={() => {popup('uploadHelp', true)}}>
+                <img src="/question.png" />
+            </span>
 		</div>
 
         <div class=filename>
@@ -266,7 +268,7 @@
 </div>
 
 <div class="uploadHelp">
-	<div class="close" onclick={popup('uploadHelp', false)}><img src="/close.png" /></div>
+	<div class="close" onclick={() => {popup('uploadHelp', false)}}><img class=helper src="/close.png" /></div>
 	<div class="helptitle">Flight Upload</div>
 	<p>
 		Once a student has completed their training we upload their flight history taken from
@@ -329,6 +331,7 @@
 	.helper {
 		color: black;
 		margin-left: 10px;
+        cursor: pointer;
 	}
 	.close {
 		float: right;
