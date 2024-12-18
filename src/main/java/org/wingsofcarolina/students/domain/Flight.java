@@ -2,6 +2,7 @@ package org.wingsofcarolina.students.domain;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeFormatterBuilder;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 
@@ -39,25 +40,15 @@ public class Flight {
 		date = parseDate(line[2]);
 	}
 
-	public static LocalDate parseDate(String dateString) {
-		LocalDate d;
-		
-		DateTimeFormatter formatter1 = DateTimeFormatter.ofPattern("M/d/yyyy hh:mm:ss a");
-		DateTimeFormatter formatter2 = DateTimeFormatter.ofPattern("M/d/yyyy h:mm:ss a");
-		DateTimeFormatter formatter3 = DateTimeFormatter.ofPattern("M/d/yyyy");
-		
-		try {
-			d = LocalDate.parse(dateString, formatter1);
-		} catch (DateTimeParseException e1) {
-			try {
-				d = LocalDate.parse(dateString, formatter2);
-			} catch (DateTimeParseException e2) {
-				d = LocalDate.parse(dateString, formatter3);
-			}
-		}
-		
-		return d;
-	}
+	public static LocalDate parseDate(String dateString) throws DateTimeParseException {
+        DateTimeFormatter formatter = new DateTimeFormatterBuilder()
+                .appendOptional(DateTimeFormatter.ofPattern("M/d/yyyy hh:mm:ss a"))
+                .appendOptional(DateTimeFormatter.ofPattern("M/d/yyyy h:mm:ss a"))
+                .appendOptional(DateTimeFormatter.ofPattern("M/d/yyyy"))
+                .appendOptional(DateTimeFormatter.ofPattern("yyyy-M-d"))
+                .toFormatter();
+        return LocalDate.parse(dateString, formatter);
+    }
 	
 	public Integer getMemberNumber() {
 		return member;

@@ -24,6 +24,8 @@
 	let exclude = $state(false);
 	let note = $state(null);
 
+    let files = $state(null);
+
 	onMount(async () => {
 		admin = $user.admin;
         loadInstructors();
@@ -76,6 +78,7 @@
 				exclude = student.exclude;
 				note = student.note;
                 selected = instructors.find((item) => item.id == student.instructor.memberNumber)
+                files = null;
 				newstudent = false;
 			} else {
 				notifier.info('Creating new student');
@@ -83,6 +86,29 @@
 			}
 		}
 	}
+
+    async function uploadFlightRecord() {
+        console.log('uploadFlightRecord');
+        if (files == null || memberId == null || certificateDate == null) {
+            notifier.danger("All values must be provided.")
+        } else {
+            const formData = new FormData();
+            formData.append('member', memberId);
+            formData.append('checkride', certificateDate);
+            formData.append('file', files[0]);
+            const response = await fetch('/api/upload', {
+                method: 'post',
+                body: formData
+            });
+            if (response.ok) {
+                notifier.success('File uploaded successfully');
+            } else {
+                console.log(response);
+                notifier.danger('File failed to upload (not a CSV??)');
+            }
+            files = null;
+        }
+    }
 
 	function createNew() {
 		console.log('createNew()');
@@ -109,6 +135,7 @@
 		active = true;
 		exclude = false;
 		note = null;
+        files = null;
 		newstudent = true;
 	}
 
@@ -138,8 +165,8 @@
 		}
 	}
 
-	function help(toggle) {
-		var y = document.getElementsByClassName('uploadHelp');
+	function popup(classname, toggle) {
+		var y = document.getElementsByClassName(classname);
 		if (toggle) {
 			// Turn on the display
 			y[0].style.visibility = 'visible';
@@ -153,7 +180,7 @@
 		if (!e) e = window.event;
 		var keyCode = e.code || e.key;
 		if (keyCode == 'Escape') {
-			help(false);
+			popup('uploadHelp', false);
 		}
 	}
 </script>
@@ -222,18 +249,24 @@
     </button>
 
 	{#if $user && admin === true}
-		<div class="heading">Upload Flight History <span class="helper" onclick={help(true)}>
+		<div class="heading">Upload Flight History <span class="helper" onclick={popup('uploadHelp', true)}>
             <img src="/question.png" /></span>
 		</div>
 
-		<button disabled={certificateDate === null}>
-			Upload {fname}{lname} Flight History
+        <div class=filename>
+            <input disabled={certificateDate === null} type="file" bind:files />
+            {#if files && files.length > 0}
+                {files[0].name}
+            {/if}
+        </div>
+        <button disabled={files === null} onclick={() => {uploadFlightRecord()}}>
+			Upload {fname} {lname} Flight History
 		</button>
 	{/if}
 </div>
 
 <div class="uploadHelp">
-	<div class="close" onclick={help(false)}><img src="/close.png" /></div>
+	<div class="close" onclick={popup('uploadHelp', false)}><img src="/close.png" /></div>
 	<div class="helptitle">Flight Upload</div>
 	<p>
 		If a student has completed their training, upload the flight history taken from MyFBO. The
@@ -245,14 +278,14 @@
 		The ability of MyFBO to generate the needed report is limited. The script allows only you to
 		specify a range of last names. Therefore if there are people with the same last name (i.e.
 		'Smith') you will have to select out ONLY those records that are for the student whose data you
-		are wishing to upload. Therefore you can use a tool, such as the Linux 'grep' tool, to select
-		ONLY those records which match the student in question, hopefully by selecting the records with
+		are wishing to upload. After that you <i>must</i> use a tool, such as 'grep' on Linux, to select
+		ONLY those records which match the student in question by selecting the records with
 		the appropriate first name.
 	</p>
 	<p>
-		However, even that has limits as it is possible that we may have two members with the same first
-		and last names. In that case identify the MyFBO "customer number" and use that to select only
-		the records for the student you are targeting.
+		<i>However</i>, even that has limits as we do have multiple members with the same first
+		and last names. In that case find the MyFBO "customer number" for the desired student and
+        use that to select only the records for the individual you are targeting.
 	</p>
 	<p>
 		Yes, this is a pain. No, there is no better option. No, I don't know a tool you can use to
@@ -267,6 +300,9 @@
 	button {
 		margin-top: 20px;
 	}
+    .filename {
+        font-size: 1.2em;
+    }
 	.title {
 		font-weight: bold;
 	}
@@ -315,4 +351,20 @@
 		margin-right: 30px;
 		margin-bottom: 5px;
 	}
+
+    [type="file"] {
+        width: 120px;
+        min-width: 14ch;
+    }
+
+    [type="file"]::file-selector-button {
+        width: 100%;
+        margin-inline-end: 0;
+        padding: 0.6rem;
+        background-color: rgb(135, 206, 250);
+        color: smoke;
+        border: none;
+        border-radius: 10px;
+        text-transform: uppercase;
+    }
 </style>

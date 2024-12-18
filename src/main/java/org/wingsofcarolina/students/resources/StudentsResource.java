@@ -384,15 +384,24 @@ public class StudentsResource {
 	@Path("upload")
 	@Consumes(MediaType.MULTIPART_FORM_DATA)
 	@Produces(MediaType.APPLICATION_JSON)
-	public Response upload(
+	public Response upload(@CookieParam("wcfc.students.token") Cookie cookie,
 			@FormDataParam("member") Integer member,
 			@FormDataParam("checkride") String checkride,
 			@FormDataParam("file") InputStream uploadedInputStream,
 			@FormDataParam("file") FormDataContentDisposition fileDetails)
 			throws Exception {
 		
-		FlightRecord record = new FlightRecord(member, checkride, uploadedInputStream);
-		record.save();
+		Staff staff = AuthUtils.instance().getStaffFromCookie(cookie);
+		if (staff.isAdmin()) {
+			FlightRecord record = FlightRecord.getByMemberNumber(member);
+			if (record != null) {
+				// Any existing record is being replaced, wholesale, by the new
+				record.delete();
+			}
+			
+			record = new FlightRecord(member, checkride, uploadedInputStream);
+			record.save();
+		}
 
 		return Response.ok().entity("{}").build();
 	}

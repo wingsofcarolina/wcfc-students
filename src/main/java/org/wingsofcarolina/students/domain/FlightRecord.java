@@ -168,6 +168,11 @@ public class FlightRecord {
 		return (FlightRecord) dao.getByID(id);
 	}
 
+
+	public static FlightRecord getByMemberNumber(Integer member) {
+		return (FlightRecord) dao.getByMemberNumber(member);
+	}
+
 	public void save() {
 		dao.save(this);
 	}
@@ -180,5 +185,4 @@ public class FlightRecord {
 	public String toString() {
 		return "FlightRecord [memberNumber=" + member + ", didnotfly=" + didnotfly + ", hoursTotal=" + hoursTotal + "]";
 	}
-
 }
