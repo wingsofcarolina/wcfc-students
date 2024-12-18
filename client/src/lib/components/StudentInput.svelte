@@ -269,21 +269,21 @@
 	<div class="close" onclick={popup('uploadHelp', false)}><img src="/close.png" /></div>
 	<div class="helptitle">Flight Upload</div>
 	<p>
-		If a student has completed their training, upload the flight history taken from MyFBO. The
-		history is retrieved using the script entitled
+		Once a student has completed their training we upload their flight history taken from
+        MyFBO. The history is retrieved using the script entitled
         "<span class="title">dfrye - One Member's Flights</span>".
-        The results must be 'groomed' such that it has ONLY the one member's flights included.
+        Those results must be 'groomed' such that it has ONLY the desired member's flights included.
 	</p>
 	<p>
-		The ability of MyFBO to generate the needed report is limited. The script allows only you to
+		The ability of MyFBO to generate the needed report is limited. The script allows you to only
 		specify a range of last names. Therefore if there are people with the same last name (i.e.
-		'Smith') you will have to select out ONLY those records that are for the student whose data you
-		are wishing to upload. After that you <i>must</i> use a tool, such as 'grep' on Linux, to select
-		ONLY those records which match the student in question by selecting the records with
-		the appropriate first name.
+		'Smith') you will have to weed out those records that are not for the student whose data you
+		are wishing to upload. This is done by using a tool such as 'grep' on Linux to select
+		ONLY those records which match the student in question. This can usually be accomplished by
+        selecting the records with the appropriate first name.
 	</p>
 	<p>
-		<i>However</i>, even that has limits as we do have multiple members with the same first
+		<i>However</i>, that has limits as we do have multiple members with the same first
 		and last names. In that case find the MyFBO "customer number" for the desired student and
         use that to select only the records for the individual you are targeting.
 	</p>
@@ -353,8 +353,8 @@
 	}
 
     [type="file"] {
-        width: 120px;
-        min-width: 14ch;
+        width: 110px;
+        min-width: 10ch;
     }
 
     [type="file"]::file-selector-button {
