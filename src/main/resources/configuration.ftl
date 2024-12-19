@@ -4,15 +4,12 @@
 # If on a Docker network, just give the name of the MongoDB
 # container. Otherwise give the IP:PORT for the MongoDB process.
 mongodb: ${MONGODB!'mongodb'}
-
-# URL of the server where the students service is running
-ssServer: ${SSSERVER!'https://students.wingsofcarolina.org'}
+database: ${DATABASE!'student-stats'}
 
 # Operational mode, DEV or PROD
 mode: ${MODE!'PROD'}
 
 # Authentication, ON or OFF
-auth: ${AUTH!'ON'}
 mockAdmin: ${MOCKADMIN!'OFF'}
 mockUser: ${MOCKUSER!"NONE"}
 

@@ -22,10 +22,10 @@ public class Persistence {
 
 	private static Persistence instance = null;
 
-	public Persistence initialize(String mongodb) {
+	public Persistence initialize(String mongodb, String database) {
 		if (instance == null) {
 			LOG.info("Connecting to MongoDB with '{}'", mongodb);
-			datastore = Morphia.createDatastore(MongoClients.create(mongodb), "student-stats");
+			datastore = Morphia.createDatastore(MongoClients.create(mongodb), database);
 			datastore.getMapper().mapPackage("dev.morphia.example");
 			datastore.ensureIndexes();
 			

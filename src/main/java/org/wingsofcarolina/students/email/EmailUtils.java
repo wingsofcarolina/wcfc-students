@@ -25,9 +25,6 @@ public class EmailUtils {
 	// This address must be verified with Amazon SES.
 	static final String FROM = "webmaster@wingsofcarolina.org";
 	
-	// This is the server to which we need to direct the verification
-	static String SERVER = null;
-
 	// The subject line for the email.
 	static final String SUBJECT = "WCFC Student Statistics Login";
 	static final String SUBJECT_CONTACT = "WCFC Student Statistics Contact Request";
@@ -67,34 +64,28 @@ public class EmailUtils {
 
 	private static final Logger LOG = LoggerFactory.getLogger(EmailUtils.class);
 	
-	public static void initialize(String server) {
-		EmailUtils.SERVER = server;
-	}
-	
 	public void emailTo(String email, String uuid) {
-		if (SERVER != null) {
-			Integer code = VerificationCode.makeEntry(uuid).getCode();
-			
-			String htmlBody = HTMLBODY.replace("SERVER", SERVER).replace("UUID", uuid).replace("EMAIL", email).replace("CODE", code.toString());
-			String textBody = TEXTBODY.replace("SERVER", SERVER).replace("UUID", uuid).replace("EMAIL", email).replace("CODE", code.toString());
-	
-			try {
-				AmazonSimpleEmailService client = AmazonSimpleEmailServiceClientBuilder.standard()
-						// Replace US_WEST_2 with the AWS Region you're using for
-						// Amazon SES.
-						.withRegion(Regions.US_EAST_1).build();
-				SendEmailRequest request = new SendEmailRequest().withDestination(new Destination().withToAddresses(email))
-						.withMessage(new Message()
-								.withBody(new Body()
-										.withHtml(new Content().withCharset("UTF-8").withData(htmlBody))
-										.withText(new Content().withCharset("UTF-8").withData(textBody)))
-								.withSubject(new Content().withCharset("UTF-8").withData(SUBJECT)))
-						.withSource(FROM);
-				client.sendEmail(request);
-				LOG.info("Email sent to {} with id {} and code {}", email, uuid, code);
-			} catch (Exception ex) {
-				LOG.info("The email was not sent. Error message: {}", ex.getMessage());
-			}
+		Integer code = VerificationCode.makeEntry(uuid).getCode();
+		
+		String htmlBody = HTMLBODY.replace("UUID", uuid).replace("EMAIL", email).replace("CODE", code.toString());
+		String textBody = TEXTBODY.replace("UUID", uuid).replace("EMAIL", email).replace("CODE", code.toString());
+
+		try {
+			AmazonSimpleEmailService client = AmazonSimpleEmailServiceClientBuilder.standard()
+					// Replace US_WEST_2 with the AWS Region you're using for
+					// Amazon SES.
+					.withRegion(Regions.US_EAST_1).build();
+			SendEmailRequest request = new SendEmailRequest().withDestination(new Destination().withToAddresses(email))
+					.withMessage(new Message()
+							.withBody(new Body()
+									.withHtml(new Content().withCharset("UTF-8").withData(htmlBody))
+									.withText(new Content().withCharset("UTF-8").withData(textBody)))
+							.withSubject(new Content().withCharset("UTF-8").withData(SUBJECT)))
+					.withSource(FROM);
+			client.sendEmail(request);
+			LOG.info("Email sent to {} with id {} and code {}", email, uuid, code);
+		} catch (Exception ex) {
+			LOG.info("The email was not sent. Error message: {}", ex.getMessage());
 		}
 	}
 	
@@ -152,41 +143,39 @@ public class EmailUtils {
 			+ "-- WCFC Groundschool Server Administration\n";
 
 	public void emailInstructors(String name, String phone, String email, String message) {
-		if (SERVER != null) {
-			List<String>  instructors = null;
-			
-			mapper = new ObjectMapper();
-			
-			try {
-				// TODO : get list of instructors from the database
-				instructors = mapper.readValue("{}", new TypeReference<List<String>>(){});
+		List<String>  instructors = null;
+		
+		mapper = new ObjectMapper();
+		
+		try {
+			// TODO : get list of instructors from the database
+			instructors = mapper.readValue("{}", new TypeReference<List<String>>(){});
 
-			} catch (IOException e) {
-				// TODO Auto-generated catch block
-				e.printStackTrace();
-			}
-			
-			String htmlBody = HTMLBODY_CONTACT.replace("SERVER", SERVER).replace("NAME", name).replace("EMAIL", email).replace("PHONE", phone).replace("MSG", message);
-			String textBody = TEXTBODY_CONTACT.replace("SERVER", SERVER).replace("NAME", name).replace("EMAIL", email).replace("PHONE", phone).replace("MSG", message);
-	
-			for (String instructor : instructors) {
-				try {
-					AmazonSimpleEmailService client = AmazonSimpleEmailServiceClientBuilder.standard()
-							// Replace US_WEST_2 with the AWS Region you're using for
-							// Amazon SES.
-							.withRegion(Regions.US_EAST_1).build();
-					SendEmailRequest request = new SendEmailRequest().withDestination(new Destination().withToAddresses(instructor))
-							.withMessage(new Message()
-									.withBody(new Body()
-											.withHtml(new Content().withCharset("UTF-8").withData(htmlBody))
-											.withText(new Content().withCharset("UTF-8").withData(textBody)))
-									.withSubject(new Content().withCharset("UTF-8").withData(SUBJECT_CONTACT)))
-							.withSource(FROM);
-					client.sendEmail(request);
-					LOG.info("Email sent to {} for student {} at address {}", instructor, name, email);
-				} catch (Exception ex) {
-					LOG.info("The email was not sent. Error message: {}", ex.getMessage());
-				}
+		} catch (IOException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+		
+		String htmlBody = HTMLBODY_CONTACT.replace("NAME", name).replace("EMAIL", email).replace("PHONE", phone).replace("MSG", message);
+		String textBody = TEXTBODY_CONTACT.replace("NAME", name).replace("EMAIL", email).replace("PHONE", phone).replace("MSG", message);
+
+		for (String instructor : instructors) {
+			try {
+				AmazonSimpleEmailService client = AmazonSimpleEmailServiceClientBuilder.standard()
+						// Replace US_WEST_2 with the AWS Region you're using for
+						// Amazon SES.
+						.withRegion(Regions.US_EAST_1).build();
+				SendEmailRequest request = new SendEmailRequest().withDestination(new Destination().withToAddresses(instructor))
+						.withMessage(new Message()
+								.withBody(new Body()
+										.withHtml(new Content().withCharset("UTF-8").withData(htmlBody))
+										.withText(new Content().withCharset("UTF-8").withData(textBody)))
+								.withSubject(new Content().withCharset("UTF-8").withData(SUBJECT_CONTACT)))
+						.withSource(FROM);
+				client.sendEmail(request);
+				LOG.info("Email sent to {} for student {} at address {}", instructor, name, email);
+			} catch (Exception ex) {
+				LOG.info("The email was not sent. Error message: {}", ex.getMessage());
 			}
 		}
 	}

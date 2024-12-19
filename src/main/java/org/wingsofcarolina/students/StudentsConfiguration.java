@@ -13,10 +13,9 @@ public class StudentsConfiguration extends Configuration {
 	private static StudentsConfiguration instance = null;
 
 	@JsonProperty String mode;
-	@JsonProperty String ssServer;
 	@JsonProperty String ssroot;
 	@JsonProperty String mongodb;
-	@JsonProperty Boolean auth;
+	@JsonProperty String database;
 	@JsonProperty Boolean mockAdmin;
 	@JsonProperty String mockUser;
 	@JsonProperty String slackNotify;
@@ -44,12 +43,8 @@ public class StudentsConfiguration extends Configuration {
 		return mongodb;
 	}
 	
-	public String getSsServer() {
-		return ssServer;
-	}
-
-	public Boolean getAuth() {
-		return auth;
+	public String getDatabase() {
+		return database;
 	}
 
 	public Boolean getMockAdmin() {

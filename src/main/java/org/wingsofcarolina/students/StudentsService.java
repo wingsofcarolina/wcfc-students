@@ -77,10 +77,7 @@ public class StudentsService extends Application<StudentsConfiguration> {
 		configureCors(env);
 		
 		// Set up the Persistence singleton
-		new Persistence().initialize(config.getMongodb());
-		
-		// Make sure the email class knows the right server to reference
-		EmailUtils.initialize(config.getSsServer());
+		new Persistence().initialize(config.getMongodb(), config.getDatabase());
 		
 		// See if we want a mock user
 		if (config.getMockAdmin()) {
