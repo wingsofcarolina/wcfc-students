@@ -176,6 +176,10 @@ public class Staff {
 		return dao.getByEmail(email);
 	}
 	
+	public static Staff getByMemberNumber(Integer member) {
+		return dao.getByMemberNumber(member);
+	}
+	
 	public void save() {
 		dao.save(this);
 	}

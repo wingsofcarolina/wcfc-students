@@ -6,11 +6,14 @@
 	let { memberId = $bindable() } = $props();
 
     let instructors = $state([]);
-    let selected = $state();
+    let instructor = $state();
+
+    let files = $state(null);
 
 	let admin = $state(false);
 	let newstudent = $state(true);
 
+    // Student information
 	let fname = $state(null);
 	let lname = $state(null);
 	let startDate = $state(null);
@@ -19,12 +22,9 @@
 	let soloHours = $state(null);
 	let certificateDate = $state(null);
 	let certificateHours = $state(null);
-
 	let active = $state(true);
 	let exclude = $state(false);
 	let note = $state(null);
-
-    let files = $state(null);
 
 	onMount(async () => {
 		admin = $user.admin;
@@ -77,15 +77,59 @@
 				active = student.active;
 				exclude = student.exclude;
 				note = student.note;
-                selected = instructors.find((item) => item.id == student.instructor.memberNumber)
+                instructor = instructors.find((item) => item.id == student.instructor.memberNumber)
                 files = null;
 				newstudent = false;
 			} else {
 				notifier.info('Creating new student');
-				clearStudent();
 			}
 		}
 	}
+
+    async function createStudent() {
+        // Validate that we have all the _required_ information
+        if (memberId === null || fname === null || lname === null || startDate === null || instructor === null) {
+            notifier.danger('Member ID, first name, last name, start date, and instructor are required.');
+        } else {
+            const json = createStudentFormData();
+            const response = await fetch('/api/student', {
+                method: 'post',
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify(json)
+            });
+            if (response.ok) {
+                notifier.success('Student created.');
+                clearStudent();
+            } else {
+                console.log(response);
+                notifier.danger('Student creation failed.');
+            }
+        }
+    }
+
+    function createStudentFormData() {
+        const data = {}
+
+        if (memberId !== null) data['member'] = memberId;
+        if (fname !== null) data['fname'] = fname;
+        if (lname !== null)  data['lname'] = lname;
+        if (startDate !== null)  data['startDate'] = startDate;
+        if (startHours !== null)  data['startHours'] = startHours;
+        if (soloDate !== null)  data['soloDate'] = soloDate;
+        if (soloHours !== null)  data['soloHours'] = soloHours;
+        if (certificateDate !== null)  data['certificateDate'] = certificateDate;
+        if (certificateHours !== null)  data['certificateHours'] = certificateHours;
+        if (active !== null)  data['active'] = active;
+        if (exclude !== null) data['exclude'] = exclude;
+        if (note !== null)  data['note'] = note;
+        if (instructor !== null) data['instructor'] = instructor.id;
+
+        console.log('data : ', data);
+
+        return data;
+    }
 
     async function uploadFlightRecord() {
         console.log('uploadFlightRecord');
@@ -110,15 +154,9 @@
         }
     }
 
-	function createNew() {
-		console.log('createNew()');
-        console.log('selected : ', selected);
-        clearStudent();
-	}
-
 	function updateExisting() {
 		console.log('updateExisting()');
-        console.log('selected : ', selected);
+        console.log('instructor : ', instructor);
         clearStudent();
 	}
 
@@ -137,12 +175,14 @@
 		note = null;
         files = null;
 		newstudent = true;
+        memberId = null;
+        instructor = null;
 	}
 
 	function handleKeydown(e) {
 		if (!e) e = window.event;
 		var keyCode = e.code || e.key;
-		if (keyCode == 'Enter' || keyCode == 'NumpadEnter') {
+		if (keyCode == 'Enter' || keyCode == 'NumpadEnter' || keyCode == 'Tab') {
 			loadStudent();
 		}
 	}
@@ -220,7 +260,7 @@
 
                 <tr><td class="note">Instructor : </td>
                     <td>
-                        <select bind:value={selected}>
+                        <select bind:value={instructor}>
                             {#each instructors as item}
                                 <option value={item}>{item.name}</option>
                             {/each}
@@ -236,7 +276,7 @@
 		</tbody>
 	</table>
 	{#if newstudent === true}
-		<button disabled={memberId === null} onclick={() => {memberId = null; createNew(); }}>
+		<button disabled={memberId === null} onclick={() => {createStudent(); }}>
             Create New Student
         </button>
 	{:else}

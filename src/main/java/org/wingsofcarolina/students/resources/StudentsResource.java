@@ -350,24 +350,28 @@ public class StudentsResource {
 	
 	
 	@POST
-	@Path("addStudent")
+	@Path("student")
+	@Consumes(MediaType.APPLICATION_JSON)
 	@Produces(MediaType.APPLICATION_JSON)
-	public Response addStudent(@CookieParam("wcfc.students.token") Cookie cookie,
+	public Response createStudent(@CookieParam("wcfc.students.token") Cookie cookie,
 			Map<String, String> request) {
 		User user = AuthUtils.instance().getUserFromCookie(cookie);
 		if (user != null && user.isAdmin() == true) {
-			String instructor = request.get("instructor");
-			String startDate = request.get("startDate");
-			Double hours = Double.parseDouble(request.get("hours"));
+			Integer instructor = Integer.parseInt(request.get("instructor"));
 			Integer member = Integer.parseInt(request.get("member"));
-			String fname = request.get("firstname");
-			String lname = request.get("lastname");
+			String fname = request.get("fname");
+			String lname = request.get("lname");
+			String startDate = request.get("startDate");
+			Double startHours = 0.0;
+			if (request.get("startHours") != null) {
+				startHours = Double.parseDouble(request.get("startHours"));
+			}
 			
-			Staff staff = Staff.getByEmail(instructor);
+			Staff staff = Staff.getByMemberNumber(instructor);
 			Student student = Student.getByMemberNumber(member);
 			if (student == null) {
 				student = new Student(fname, lname, member);
-				student.setStart(staff, startDate, 0.0);
+				student.setStart(staff, startDate, startHours);
 				student.save();
 				LOG.info("Student {} added with instructor {}", member, instructor);
 			} else {

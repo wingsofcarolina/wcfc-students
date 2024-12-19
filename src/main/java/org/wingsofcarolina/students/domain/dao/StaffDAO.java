@@ -29,6 +29,17 @@ public class StaffDAO extends SuperDAO {
 		}
 	}
 	
+	public Staff getByMemberNumber(Integer member) {
+		Datastore ds = Persistence.instance().datastore();
+		Query<Staff> query = ds.find(Staff.class);
+		List<Staff> users = query.filter(Filters.eq("memberNumber", member)).iterator().toList();
+		if (users.size() > 0) {
+			return users.get(0);
+		} else {
+			return null;
+		}
+	}
+	
 	public Staff getByUUID(String uuid) {
 		Datastore ds = Persistence.instance().datastore();
 		Query<Staff> query = ds.find(Staff.class);
