@@ -49,7 +49,7 @@ public class Student {
 	
 	@Reference
 	private Staff instructor; // Current instructor
-	private List<Triple> instructors = new ArrayList<Triple>();
+	private List<Staff> instructors = new ArrayList<Staff>();
 	
 	public static String ID_KEY = "Students";
 	
@@ -113,10 +113,10 @@ public class Student {
 	}
 
 	public void setStart(Staff instructor, String startDate, Double startHours) {
-		this.instructor = instructor;
+		addInstructor(instructor);
 		this.startDate = convertToDate(startDate);
 		this.startHours = startHours;
-		addInstructor(instructor, this.startDate, this.startHours);
+		addInstructor(instructor);
 	}
 	
 	private Date convertToDate(String date) {
@@ -222,18 +222,17 @@ public class Student {
 		return active;
 	}
 	
-	public Staff addInstructor(Staff instructor, Date date, Double hours) {
+	public void addInstructor(Staff instructor) {
 		if (instructor != null) {
 			// Set new current instructor
 			this.instructor = instructor;
 			
 			// The add to the list of instructors for this student.
-			instructors.add(new Triple(instructor.getUUID(), date, hours));
+			instructors.add(instructor);
 		}
-		return instructor;
 	}
 
-	public List<Triple> getInstructors() {
+	public List<Staff> getInstructors() {
 		return instructors;
 	}
 
@@ -318,6 +317,6 @@ public class Student {
 	
 	@Override
 	public String toString() {
-		return "Student [memberNumber=" + memberNumber + ", fname=" + fname + ", lname=" + lname + ", uuid=" + uuid +  "]";
+		return "Student [memberNumber=" + memberNumber + ", fname=" + fname + ", lname=" + lname + ", uuid=" + uuid +  ", instructor=" + instructor.getName() + "]";
 	}
 }

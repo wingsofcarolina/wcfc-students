@@ -84,6 +84,11 @@ public class Staff {
 		this.lname = lastname;
 	}
 
+	@JsonIgnore
+	public String getName() {
+		return fname + " " + lname;
+	}
+	
 	public Boolean isAdmin() {
 		if (roles != null) {
 			return roles.contains(Role.ADMIN);

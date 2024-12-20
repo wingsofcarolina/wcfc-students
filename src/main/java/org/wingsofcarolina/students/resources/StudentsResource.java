@@ -23,6 +23,7 @@ import javax.ws.rs.CookieParam;
 import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;
+import javax.ws.rs.PUT;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Consumes;
@@ -73,6 +74,7 @@ public class StudentsResource {
     // Slack credentials
     private static final String CLIENT_ID = "REDACTED";
     private static final String CLIENT_SECRET = "REDACTED";
+	@SuppressWarnings("unused")
 	private SlackAuthService slackAuth;
 
 	private AuthUtils authUtils;
@@ -287,7 +289,6 @@ public class StudentsResource {
 	@Path("statistics")
 	@Produces(MediaType.APPLICATION_JSON)
 	public Response getStatistics(@CookieParam("wcfc.students.token") Cookie cookie) {
-		User user = AuthUtils.instance().getUserFromCookie(cookie);
 		
 		Statistics statistics = Student.getStatistics();
 	
@@ -334,7 +335,7 @@ public class StudentsResource {
 	@Produces(MediaType.APPLICATION_JSON)
 	public Response deleteStudent(@CookieParam("wcfc.students.token") Cookie cookie,
 			@PathParam("member") Integer member) {
-		User user = AuthUtils.instance().getUserFromCookie(cookie);
+		Staff user = AuthUtils.instance().getStaffFromCookie(cookie);
 		if (user != null && user.isAdmin() == true) {
 			Student student = Student.getByMemberNumber(member);
 			if (student != null) {
@@ -348,34 +349,28 @@ public class StudentsResource {
 		}
 	}
 	
-	
 	@POST
 	@Path("student")
 	@Consumes(MediaType.APPLICATION_JSON)
 	@Produces(MediaType.APPLICATION_JSON)
 	public Response createStudent(@CookieParam("wcfc.students.token") Cookie cookie,
 			Map<String, String> request) {
-		User user = AuthUtils.instance().getUserFromCookie(cookie);
+		Staff user = AuthUtils.instance().getStaffFromCookie(cookie);
 		if (user != null && user.isAdmin() == true) {
-			Integer instructor = Integer.parseInt(request.get("instructor"));
-			Integer member = Integer.parseInt(request.get("member"));
-			String fname = request.get("fname");
-			String lname = request.get("lname");
-			String startDate = request.get("startDate");
-			Double startHours = 0.0;
-			if (request.get("startHours") != null) {
-				startHours = Double.parseDouble(request.get("startHours"));
-			}
-			
-			Staff staff = Staff.getByMemberNumber(instructor);
-			Student student = Student.getByMemberNumber(member);
+			Integer memberId = Integer.parseInt(request.get("member"));
+			Integer instructorId = Integer.parseInt(request.get("instructor"));
+
+			Staff instructor = Staff.getByMemberNumber(instructorId);
+			Student student = Student.getByMemberNumber(memberId);
 			if (student == null) {
-				student = new Student(fname, lname, member);
-				student.setStart(staff, startDate, startHours);
+				// Fill up the student with all the passed values
+				student = populateStudent(instructor, memberId, request);
+				
+				// Commit the student to the database
 				student.save();
-				LOG.info("Student {} added with instructor {}", member, instructor);
+				LOG.info("Student {} added with instructor {}", memberId, instructor.getName());
 			} else {
-				LOG.info("Student {} already exists", member);
+				LOG.info("Student {} already exists", memberId);
 			}
 			
 			return Response.ok().build();
@@ -384,6 +379,71 @@ public class StudentsResource {
 		}
 	}
 
+	@PUT
+	@Path("student")
+	@Consumes(MediaType.APPLICATION_JSON)
+	@Produces(MediaType.APPLICATION_JSON)
+	public Response updateStudent(@CookieParam("wcfc.students.token") Cookie cookie,
+			Map<String, String> request) {
+		Staff user = AuthUtils.instance().getStaffFromCookie(cookie);
+		if (user != null && user.isAdmin() == true) {
+			Integer memberId = Integer.parseInt(request.get("member"));
+			Integer instructorId = Integer.parseInt(request.get("instructor"));
+
+			Staff instructor = Staff.getByMemberNumber(instructorId);
+			Student student = Student.getByMemberNumber(memberId);
+			if (student != null) {
+				// Fill up the student with all the passed values
+				student = populateStudent(instructor, memberId, request);
+				
+				// Commit the student to the database
+				student.save();
+				LOG.info("Student {} added with instructor {}", memberId, instructor.getName());
+			} else {
+				LOG.info("Student {} already exists", memberId);
+			}
+			
+			return Response.ok().build();
+		} else {
+			return Response.status(401).build();
+		}
+	}
+	
+	private Student populateStudent(Staff instructor, Integer memberId, Map<String, String> request) {
+		String fname = request.get("fname");
+		String lname = request.get("lname");
+		String startDate = request.get("startDate");
+		Double startHours = 0.0;
+		if (request.get("startHours") != null) {
+			startHours = Double.parseDouble(request.get("startHours"));
+		}
+		
+		Student student = new Student(fname, lname, memberId);
+		student.setStart(instructor, startDate, startHours);
+		String soloDate = request.get("soloDate");
+		if (soloDate != null) {
+			student.setSoloDate(soloDate);
+			if (request.get("soloHours") != null) {
+				student.setSoloHours(Double.parseDouble(request.get("soloHours")));
+			}
+		}
+		String certificateDate = request.get("certificateDate");
+		if (certificateDate != null) {
+			student.setCertificateDate(certificateDate);
+			if (request.get("certificateHours") != null) {
+				student.setCertificateHours(Double.parseDouble(request.get("certificateHours")));
+			}
+		}
+		String note = request.get("note");
+		if (note != null) {
+			student.setNote(note);
+		}
+		student.setActive(Boolean.valueOf(request.get("active")));
+		student.setExclude(Boolean.valueOf(request.get("exclude")));
+
+		return student;
+	}
+	
 	@POST
 	@Path("upload")
 	@Consumes(MediaType.MULTIPART_FORM_DATA)

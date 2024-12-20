@@ -51,7 +51,7 @@ public class StudentDAO extends SuperDAO {
 		Iterator<Student> it = students.iterator();
         while (it.hasNext()) {
         	Student student = it.next();
-            if ( ! student.getInstructor().getUUID().equals(staff.getUUID())) {
+            if ( ! student.getInstructor().getMemberNumber().equals(staff.getMemberNumber())) {
            		it.remove();
             }
         }
