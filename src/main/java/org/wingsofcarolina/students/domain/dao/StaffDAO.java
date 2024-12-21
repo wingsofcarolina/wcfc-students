@@ -29,10 +29,10 @@ public class StaffDAO extends SuperDAO {
 		}
 	}
 	
-	public Staff getByMemberNumber(Integer member) {
+	public Staff getByWcfcId(Integer wcfcId) {
 		Datastore ds = Persistence.instance().datastore();
 		Query<Staff> query = ds.find(Staff.class);
-		List<Staff> users = query.filter(Filters.eq("memberNumber", member)).iterator().toList();
+		List<Staff> users = query.filter(Filters.eq("wcfcId", wcfcId)).iterator().toList();
 		if (users.size() > 0) {
 			return users.get(0);
 		} else {

@@ -34,7 +34,7 @@ public class Student {
 	private String fname;
 	private String lname;
 	private String uuid;
-	private Integer memberNumber;
+	private Integer wcfcId;
 	private String note;
 	
 	private Boolean exclude = false;
@@ -55,11 +55,11 @@ public class Student {
 	
 	public Student() {}
 	
-	public Student(String fname, String lname, Integer memberNumber) {
+	public Student(String fname, String lname, Integer wcfcId) {
 		this.active = true;
 		this.fname = fname;
 		this.lname = lname;
-		this.memberNumber = memberNumber;
+		this.wcfcId = wcfcId;
 		this.uuid = UUID.randomUUID().toString();
 		this.userId = Persistence.instance().getID(ID_KEY, 1000);
 	}
@@ -88,12 +88,12 @@ public class Student {
 		return uuid;
 	}
 
-	public Integer getMemberNumber() {
-		return memberNumber;
+	public Integer getWcfcId() {
+		return wcfcId;
 	}
 
-	public void setMemberNumber(Integer memberNumber) {
-		this.memberNumber = memberNumber;
+	public void setWcfcId(Integer wcfcId) {
+		this.wcfcId = wcfcId;
 	}
 
 	public Date getStartDate() {
@@ -259,7 +259,7 @@ public class Student {
 	
 
 	public boolean studentFor(Staff staff) {
-		return staff.getMemberNumber() == instructor.getMemberNumber();
+		return staff.getWcfcId() == instructor.getWcfcId();
 	}
 	
 	/**
@@ -303,8 +303,8 @@ public class Student {
 		return dao.getByUUID(uuid);
 	}
 
-	public static Student getByMemberNumber(Integer member) {
-		return dao.getByMemberNumber(member);
+	public static Student getByWcfcId(Integer member) {
+		return dao.getByWcfcId(member);
 	}
 	
 	public void save() {
@@ -317,6 +317,6 @@ public class Student {
 	
 	@Override
 	public String toString() {
-		return "Student [memberNumber=" + memberNumber + ", fname=" + fname + ", lname=" + lname + ", uuid=" + uuid +  ", instructor=" + instructor.getName() + "]";
+		return "Student [wcfcId=" + wcfcId + ", fname=" + fname + ", lname=" + lname + ", uuid=" + uuid +  ", instructor=" + instructor.getName() + "]";
 	}
 }

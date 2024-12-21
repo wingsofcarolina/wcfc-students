@@ -23,10 +23,10 @@ public class StudentDAO extends SuperDAO {
 		super(Student.class);
 	}
 
-	public Student getByMemberNumber(Integer member) {
+	public Student getByWcfcId(Integer wcfcId) {
 		Datastore ds = Persistence.instance().datastore();
 		Query<Student> query = ds.find(Student.class);
-		List<Student> users = query.filter(Filters.eq("memberNumber", member)).iterator().toList();
+		List<Student> users = query.filter(Filters.eq("wcfcId", wcfcId)).iterator().toList();
 		if (users.size() > 0) {
 			return users.get(0);
 		} else {
@@ -51,7 +51,7 @@ public class StudentDAO extends SuperDAO {
 		Iterator<Student> it = students.iterator();
         while (it.hasNext()) {
         	Student student = it.next();
-            if ( ! student.getInstructor().getMemberNumber().equals(staff.getMemberNumber())) {
+            if ( ! student.getInstructor().getWcfcId().equals(staff.getWcfcId())) {
            		it.remove();
             }
         }

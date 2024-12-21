@@ -18,10 +18,10 @@ public class FlightRecordDAO extends SuperDAO {
 		super(FlightRecord.class);
 	}
 
-	public FlightRecord getByMemberNumber(Integer member) {
+	public FlightRecord getByWcfcId(Integer wcfcId) {
 		Datastore ds = Persistence.instance().datastore();
 		Query<FlightRecord> query = ds.find(FlightRecord.class);
-		List<FlightRecord> records = query.filter(Filters.eq("member", member)).iterator().toList();
+		List<FlightRecord> records = query.filter(Filters.eq("wcfcId", wcfcId)).iterator().toList();
 		if (records.size() > 0) {
 			return records.get(0);
 		} else {

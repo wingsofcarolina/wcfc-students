@@ -23,15 +23,15 @@ public class Flight {
 	private ObjectId id;
 
 
-	private Integer member;
+	private Integer wcfcId;
 	private LocalDate date;
 	private Double hours;
 	private String aircraft;
 	
 	public Flight() {}
 	
-	public Flight(Integer member , String[] line) {
-		this.member = member;
+	public Flight(Integer wcfcId , String[] line) {
+		this.wcfcId = wcfcId;
 		
 		date = null;
 		hours = Double.parseDouble(line[4]);
@@ -50,8 +50,8 @@ public class Flight {
         return LocalDate.parse(dateString, formatter);
     }
 	
-	public Integer getMemberNumber() {
-		return member;
+	public Integer getWcfcId() {
+		return wcfcId;
 	}
 	
 	public LocalDate getDate() {
@@ -81,8 +81,8 @@ public class Flight {
 		return (Flight) dao.getByID(id);
 	}
 
-	public static List<Flight> getByMemberNumber(Integer member) {
-		return dao.getByMemberNumber(member);
+	public static List<Flight> getByWcfcId(Integer member) {
+		return dao.getByWcfcId(member);
 	}
 	
 	public void save() {

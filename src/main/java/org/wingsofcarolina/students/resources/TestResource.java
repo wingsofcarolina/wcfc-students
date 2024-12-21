@@ -85,26 +85,26 @@ public class TestResource {
 		roles.add(Role.INSTRUCTOR);
 		
 		staff = new Staff("dfrye@planez.co", "Dwight", "Frye", roles);
-		staff.setMemberNumber(1143);
+		staff.setWcfcId(1143);
 		staff.save();
 		staff = new Staff("george.scheer@gmail.com", "George", "Scheer", roles);
-		staff.setMemberNumber(132);
+		staff.setWcfcId(132);
 		staff.save();
 		alias = new Alias("cfi@wingsofcarolina.org", staff);
 		alias.save();
 		staff = new Staff("sue@mydavis.com", "Sue", "Instructor", roles);
-		staff.setMemberNumber(2412);
+		staff.setWcfcId(2412);
 		staff.save();
 		
 		// Sue as staff, but not instructor
 		roles = new ArrayList<Role>();
 		roles.add(Role.ADMIN);
 		staff = new Staff("sue.davis@wingsofcarolina.org", "Sue", "Davis", roles);
-		staff.setMemberNumber(2412);
+		staff.setWcfcId(2412);
 		staff.save();
 		
 		staff = new Staff("snowlprd018@gmail.com", "Admin", "Only", roles);
-		staff.setMemberNumber(9998);
+		staff.setWcfcId(9998);
 		staff.save();
 
 		return Response.ok().entity("{}").build();
@@ -117,7 +117,7 @@ public class TestResource {
 		List<Role> roles = new ArrayList<Role>();
 		roles.add(Role.INSTRUCTOR);
 		Staff staff = new Staff("dwightrfrye@gmail.com", "John Q.", "Instructor", roles);
-		staff.setMemberNumber(9997);
+		staff.setWcfcId(9997);
 		staff.save();
 
 		return Response.ok().entity("{}").build();

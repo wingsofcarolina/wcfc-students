@@ -25,7 +25,7 @@ public class Staff {
 	private String fname;
 	private String lname;
 	private String uuid;
-	private Integer memberNumber;
+	private Integer wcfcId;
 	private Boolean active;
 	@JsonIgnore
 	private String password;
@@ -60,12 +60,12 @@ public class Staff {
 	}
 	
 
-	public void setMemberNumber(int memberNumber) {
-		this.memberNumber = memberNumber;
+	public void setWcfcId(int wcfcId) {
+		this.wcfcId = wcfcId;
 	}
 	
-	public Integer getMemberNumber() {
-		return memberNumber;
+	public Integer getWcfcId() {
+		return wcfcId;
 	}
 	
 	public String getFirstName() {
@@ -181,8 +181,8 @@ public class Staff {
 		return dao.getByEmail(email);
 	}
 	
-	public static Staff getByMemberNumber(Integer member) {
-		return dao.getByMemberNumber(member);
+	public static Staff getByWcfcId(Integer member) {
+		return dao.getByWcfcId(member);
 	}
 	
 	public void save() {

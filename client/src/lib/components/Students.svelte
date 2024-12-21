@@ -1,6 +1,6 @@
 <script>
 
-    let { students, memberId = $bindable() } = $props();
+    let { students, wcfcId = $bindable() } = $props();
 </script>
 
 <table>
@@ -14,7 +14,7 @@
         {#each students as student}
             <tr class="type">
                 <td class="label">{student.lastName}, {student.firstName}</td>
-                <td>{student.memberNumber}</td>
+                <td>{student.wcfcId}</td>
                 {#if student.startDate == null}
                     <td>------</td>
                     <td>------</td>
@@ -35,7 +35,7 @@
                     <td>{new Date(student.certificateDate).toLocaleDateString("en-US")}</td>
                     <td>{student.certificateHours.toFixed(1)}</td>
                 {/if}
-                <td><button onclick={() => {memberId = student.memberNumber}}>Edit</button></td>
+                <td><button onclick={() => {wcfcId = student.wcfcId}}>Edit</button></td>
             </tr>
         {/each}
     </tbody>

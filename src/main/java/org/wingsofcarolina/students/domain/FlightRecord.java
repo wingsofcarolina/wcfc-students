@@ -30,7 +30,7 @@ public class FlightRecord {
 	@JsonIgnore
 	private ObjectId id;
 
-	private Integer member;
+	private Integer wcfcId;
 	private Integer count;
 	private int completed;
 	private Integer didnotfly = 0;
@@ -46,7 +46,7 @@ public class FlightRecord {
 	public FlightRecord() {}
 	
 	public FlightRecord(Integer member , String checkride, InputStream is) throws Exception {
-		this.member = member;
+		this.wcfcId = member;
 		
 		LocalDate cutoff = Flight.parseDate(checkride);
 		
@@ -169,8 +169,8 @@ public class FlightRecord {
 	}
 
 
-	public static FlightRecord getByMemberNumber(Integer member) {
-		return (FlightRecord) dao.getByMemberNumber(member);
+	public static FlightRecord getByWcfcId(Integer memberID) {
+		return (FlightRecord) dao.getByWcfcId(memberID);
 	}
 
 	public void save() {
@@ -183,6 +183,6 @@ public class FlightRecord {
 
 	@Override
 	public String toString() {
-		return "FlightRecord [memberNumber=" + member + ", didnotfly=" + didnotfly + ", hoursTotal=" + hoursTotal + "]";
+		return "FlightRecord [wcfcId=" + wcfcId + ", didnotfly=" + didnotfly + ", hoursTotal=" + hoursTotal + "]";
 	}
 }

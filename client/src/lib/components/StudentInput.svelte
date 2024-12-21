@@ -3,7 +3,7 @@
 	import { user } from '$lib/store.js';
 	import { notifier } from '@beyonk/svelte-notifications';
 
-	let { memberId = $bindable() } = $props();
+	let { wcfcId = $bindable() } = $props();
 
     let instructors = $state([]);
     let instructor = $state();
@@ -29,7 +29,7 @@
 	onMount(async () => {
 		admin = $user.admin;
         loadInstructors();
-		if (memberId) loadStudent();
+		if (wcfcId) loadStudent();
 	});
 
     async function loadInstructors() {
@@ -40,7 +40,7 @@
             let reply = await response.json();
             let list = [];
             reply.forEach(instructor => {
-                var entry = {id: instructor.memberNumber, name: instructor.firstName + " " + instructor.lastName};
+                var entry = {id: instructor.wcfcId, name: instructor.firstName + " " + instructor.lastName};
                 list.push(entry);
             })
             instructors = list;
@@ -50,8 +50,8 @@
 	}
 
 	async function loadStudent() {
-		if (memberId) {
-			const response = await fetch('/api/student/' + memberId, {
+		if (wcfcId) {
+			const response = await fetch('/api/student/' + wcfcId, {
 				withCredentials: true
 			});
 			if (response.ok) {
@@ -77,21 +77,22 @@
 				active = student.active;
 				exclude = student.exclude;
 				note = student.note;
-                instructor = instructors.find((item) => item.id == student.instructor.memberNumber)
+                instructor = instructors.find((item) => item.id == student.instructor.wcfcId)
                 files = null;
 				newstudent = false;
 			} else {
 				notifier.info('Creating new student');
+                clearStudent(false);
 			}
 		}
 	}
 
     async function createStudent() {
         // Validate that we have all the _required_ information
-        if (memberId === null || fname === null || lname === null || startDate === null || instructor === null) {
-            notifier.danger('Member ID, first name, last name, start date, and instructor are required.');
+        if (wcfcId === null || fname === null || lname === null || startDate === null || instructor === null) {
+            notifier.danger('WCFC Member ID, first name, last name, start date, and instructor are required.');
         } else {
-            const json = createStudentFormData();
+            const json = createStudentData();
             const response = await fetch('/api/student', {
                 method: 'post',
                 headers: {
@@ -101,7 +102,7 @@
             });
             if (response.ok) {
                 notifier.success('Student created.');
-                clearStudent();
+                clearStudent(true);
             } else {
                 console.log(response);
                 notifier.danger('Student creation failed.');
@@ -109,10 +110,10 @@
         }
     }
 
-    function createStudentFormData() {
+    function createStudentData() {
         const data = {}
 
-        if (memberId !== null) data['member'] = memberId;
+        if (wcfcId !== null) data['wcfcId'] = wcfcId;
         if (fname !== null) data['fname'] = fname;
         if (lname !== null)  data['lname'] = lname;
         if (startDate !== null)  data['startDate'] = startDate;
@@ -133,11 +134,11 @@
 
     async function uploadFlightRecord() {
         console.log('uploadFlightRecord');
-        if (files == null || memberId == null || certificateDate == null) {
+        if (files == null || wcfcId == null || certificateDate == null) {
             notifier.danger("All values must be provided.")
         } else {
             const formData = new FormData();
-            formData.append('member', memberId);
+            formData.append('wcfcId', wcfcId);
             formData.append('checkride', certificateDate);
             formData.append('file', files[0]);
             const response = await fetch('/api/upload', {
@@ -157,10 +158,10 @@
 	function updateExisting() {
 		console.log('updateExisting()');
         console.log('instructor : ', instructor);
-        clearStudent();
+        clearStudent(true);
 	}
 
-	function clearStudent() {
+	function clearStudent(clearId) {
 		console.log('clearStudent()');
 		fname = null;
 		lname = null;
@@ -175,7 +176,7 @@
 		note = null;
         files = null;
 		newstudent = true;
-        memberId = null;
+        if (clearId === true) wcfcId = null;
         instructor = null;
 	}
 
@@ -229,7 +230,7 @@
 
 {#if $user && admin === true}
 	<div class="member">
-		Member Id : <input id=memberId bind:value={memberId} onkeydown={(e) => handleKeydown(e)} />
+		WCFC Id : <input id=wcfcId bind:value={wcfcId} onkeydown={(e) => handleKeydown(e)} />
 	</div>
 {/if}
 
@@ -276,15 +277,15 @@
 		</tbody>
 	</table>
 	{#if newstudent === true}
-		<button disabled={memberId === null} onclick={() => {createStudent(); }}>
+		<button disabled={wcfcId === null} onclick={() => {createStudent(); }}>
             Create New Student
         </button>
 	{:else}
-		<button onclick={() => {memberId = null;updateExisting();}}>
+		<button onclick={() => {wcfcId = null;updateExisting();}}>
             Update Existing Student
         </button>
 	{/if}
-	<button onclick={() => {memberId = null;clearStudent();}}>
+	<button onclick={() => {wcfcId = null;clearStudent(true);}}>
         Clear/cancel Student
     </button>
 

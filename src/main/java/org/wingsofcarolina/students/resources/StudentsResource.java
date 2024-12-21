@@ -261,7 +261,7 @@ public class StudentsResource {
 			List<Staff> staff = Staff.getAll();
 			return Response.ok().entity(staff).build();
 		} else {
-			return Response.status(401).build();
+			return Response.status(403).build();
 		}
 	}
 	
@@ -281,10 +281,57 @@ public class StudentsResource {
 			}
 			return Response.ok().entity(staff).build();
 		} else {
-			return Response.status(401).build();
+			return Response.status(403).build();
 		}
 	}
 
+	@GET
+	@Path("instructor/{id}")
+	@Produces(MediaType.APPLICATION_JSON)
+	public Response getInstructor(@CookieParam("wcfc.students.token") Cookie cookie,
+			@PathParam("id") Integer wcfcId) {
+		Staff user = AuthUtils.instance().getStaffFromCookie(cookie);
+		if (user != null && user.isAdmin()) {
+			Staff staff = Staff.getByWcfcId(wcfcId);
+			if (staff != null) {
+				return Response.ok().entity(staff).build();
+			} else {
+				return Response.status(404).build();
+			}
+		} else {
+			return Response.status(403).build();
+		}
+	}
+
+	@POST
+	@Path("instructor")
+	@Produces(MediaType.APPLICATION_JSON)
+	public Response createInstructor(@CookieParam("wcfc.students.token") Cookie cookie,
+			Map<String, String> request) {
+
+		List<Role> roles = new ArrayList<Role>();
+		roles.add(Role.INSTRUCTOR);
+		
+		Staff user = AuthUtils.instance().getStaffFromCookie(cookie);
+		if (user != null && user.isAdmin()) {
+			Integer wcfcId = Integer.parseInt(request.get("wcfcId"));
+			String fname = request.get("fname");
+			String lname = request.get("lname");
+			String email = request.get("email");
+			
+			Staff staff = Staff.getByWcfcId(wcfcId);
+			if (staff == null) {
+				staff = new Staff(email, fname, lname, roles);
+				staff.save();
+				return Response.ok().entity(staff).build();
+			} else {
+				return Response.status(409).build();
+			}
+		} else {
+			return Response.status(403).build();
+		}
+	}
+	
 	@GET
 	@Path("statistics")
 	@Produces(MediaType.APPLICATION_JSON)
@@ -318,7 +365,7 @@ public class StudentsResource {
 			@PathParam("member") Integer member) {
 		Staff staff = AuthUtils.instance().getStaffFromCookie(cookie);
 		if (staff != null) {
-			Student student = Student.getByMemberNumber(member);
+			Student student = Student.getByWcfcId(member);
 			if (student != null) {
 				if (staff.isAdmin() || student.studentFor(staff)) {
 					return Response.ok().entity(student).build();
@@ -337,7 +384,7 @@ public class StudentsResource {
 			@PathParam("member") Integer member) {
 		Staff user = AuthUtils.instance().getStaffFromCookie(cookie);
 		if (user != null && user.isAdmin() == true) {
-			Student student = Student.getByMemberNumber(member);
+			Student student = Student.getByWcfcId(member);
 			if (student != null) {
 				student.delete();
 				return Response.ok().build();
@@ -345,7 +392,7 @@ public class StudentsResource {
 				return Response.status(404).build();
 			}
 		} else {
-			return Response.status(401).build();
+			return Response.status(403).build();
 		}
 	}
 	
@@ -357,25 +404,25 @@ public class StudentsResource {
 			Map<String, String> request) {
 		Staff user = AuthUtils.instance().getStaffFromCookie(cookie);
 		if (user != null && user.isAdmin() == true) {
-			Integer memberId = Integer.parseInt(request.get("member"));
+			Integer wcfcId = Integer.parseInt(request.get("wcfcId"));
 			Integer instructorId = Integer.parseInt(request.get("instructor"));
 
-			Staff instructor = Staff.getByMemberNumber(instructorId);
-			Student student = Student.getByMemberNumber(memberId);
+			Staff instructor = Staff.getByWcfcId(instructorId);
+			Student student = Student.getByWcfcId(wcfcId);
 			if (student == null) {
 				// Fill up the student with all the passed values
-				student = populateStudent(instructor, memberId, request);
+				student = populateStudent(instructor, wcfcId, request);
 				
 				// Commit the student to the database
 				student.save();
-				LOG.info("Student {} added with instructor {}", memberId, instructor.getName());
+				LOG.info("Student {} added with instructor {}", wcfcId, instructor.getName());
 			} else {
-				LOG.info("Student {} already exists", memberId);
+				LOG.info("Student {} already exists", wcfcId);
 			}
 			
 			return Response.ok().build();
 		} else {
-			return Response.status(401).build();
+			return Response.status(403).build();
 		}
 	}
 
@@ -387,29 +434,29 @@ public class StudentsResource {
 			Map<String, String> request) {
 		Staff user = AuthUtils.instance().getStaffFromCookie(cookie);
 		if (user != null && user.isAdmin() == true) {
-			Integer memberId = Integer.parseInt(request.get("member"));
+			Integer wcfcId = Integer.parseInt(request.get("member"));
 			Integer instructorId = Integer.parseInt(request.get("instructor"));
 
-			Staff instructor = Staff.getByMemberNumber(instructorId);
-			Student student = Student.getByMemberNumber(memberId);
+			Staff instructor = Staff.getByWcfcId(instructorId);
+			Student student = Student.getByWcfcId(wcfcId);
 			if (student != null) {
 				// Fill up the student with all the passed values
-				student = populateStudent(instructor, memberId, request);
+				student = populateStudent(instructor, wcfcId, request);
 				
 				// Commit the student to the database
 				student.save();
-				LOG.info("Student {} added with instructor {}", memberId, instructor.getName());
+				LOG.info("Student {} added with instructor {}", wcfcId, instructor.getName());
 			} else {
-				LOG.info("Student {} already exists", memberId);
+				LOG.info("Student {} already exists", wcfcId);
 			}
 			
 			return Response.ok().build();
 		} else {
-			return Response.status(401).build();
+			return Response.status(403).build();
 		}
 	}
 	
-	private Student populateStudent(Staff instructor, Integer memberId, Map<String, String> request) {
+	private Student populateStudent(Staff instructor, Integer wcfcId, Map<String, String> request) {
 		String fname = request.get("fname");
 		String lname = request.get("lname");
 		String startDate = request.get("startDate");
@@ -418,7 +465,7 @@ public class StudentsResource {
 			startHours = Double.parseDouble(request.get("startHours"));
 		}
 		
-		Student student = new Student(fname, lname, memberId);
+		Student student = new Student(fname, lname, wcfcId);
 		student.setStart(instructor, startDate, startHours);
 		String soloDate = request.get("soloDate");
 		if (soloDate != null) {
@@ -457,7 +504,7 @@ public class StudentsResource {
 		
 		Staff staff = AuthUtils.instance().getStaffFromCookie(cookie);
 		if (staff.isAdmin()) {
-			FlightRecord record = FlightRecord.getByMemberNumber(member);
+			FlightRecord record = FlightRecord.getByWcfcId(member);
 			if (record != null) {
 				// Any existing record is being replaced, wholesale, by the new
 				record.delete();

@@ -1,1 +1,5 @@
-<h1>Instructor Stuff Here</h1>
+<script>
+    import InstructorInput from '$lib/components/InstructorInput.svelte'
+</script>
+
+<InstructorInput />

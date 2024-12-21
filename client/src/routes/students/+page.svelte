@@ -9,7 +9,7 @@
     let students = $state(null);
     let instructor = $state(null);
 
-    let memberId = $state(null);
+    let wcfcId = $state(null);
 
     // When this page is mounted set the global server
     // value, get a question, and then also get the
@@ -50,15 +50,15 @@
     <title>WCFC Student Statistics</title>
 </svelte:head>
 
-{#if memberId === null}
+{#if wcfcId === null}
     <div class="presentation">
         {#if $user && students}
             <div class='instructor'>{instructor.firstName} {instructor.lastName}</div>
-            <Students students={students} bind:memberId={memberId} />
+            <Students students={students} bind:wcfcId={wcfcId} />
         {/if}
     </div>
 {:else}
-    <StudentInput bind:memberId={memberId} />
+    <StudentInput bind:wcfcId={wcfcId} />
 {/if}
 
 <style>

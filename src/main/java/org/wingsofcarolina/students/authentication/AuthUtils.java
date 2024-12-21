@@ -57,7 +57,7 @@ public class AuthUtils {
 
 	public static void setMockUser(String mockUserString) {
 		mockUser = Staff.getByEmail(mockUserString.substring(mockUserString.indexOf(':') + 1));
-		if (mockUser != null) LOG.info(mockUser.toString());
+		if (mockUser != null) LOG.info("Setting mock user : {}", mockUser.toString());
 	}
 	
 	// The following header hack is due to (a) Chrome demanding SameSite be set
