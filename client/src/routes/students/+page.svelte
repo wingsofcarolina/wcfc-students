@@ -44,6 +44,10 @@
             students = reply.students;
         }
     };
+
+    function handleChange() {
+        console.log("handleChange()", toggleStatus);
+    }
 </script>
 
 <svelte:head>
