@@ -325,10 +325,15 @@ public class StudentsResource {
 			if (staff == null) {
 				staff = new Staff(email, fname, lname, roles);
 				staff.setWcfcId(wcfcId);
+				staff.setActive(active);
 				if (note != null) staff.setNote(note);
+				
+				// Commit the instructor to the database
 				staff.save();
+				LOG.info("Instructor {} added", wcfcId);
 				return Response.ok().entity(staff).build();
 			} else {
+				LOG.info("Instructor {} already exists", wcfcId);
 				return Response.status(409).build();
 			}
 		} else {
@@ -454,11 +459,11 @@ public class StudentsResource {
 				// Commit the student to the database
 				student.save();
 				LOG.info("Student {} added with instructor {}", wcfcId, instructor.getName());
+				return Response.ok().entity(student).build();
 			} else {
 				LOG.info("Student {} already exists", wcfcId);
+				return Response.status(409).build();
 			}
-			
-			return Response.ok().build();
 		} else {
 			return Response.status(403).build();
 		}
@@ -472,29 +477,33 @@ public class StudentsResource {
 			Map<String, String> request) {
 		Staff user = AuthUtils.instance().getStaffFromCookie(cookie);
 		if (user != null && user.isAdmin() == true) {
-			Integer wcfcId = Integer.parseInt(request.get("member"));
+			Integer wcfcId = Integer.parseInt(request.get("wcfcId"));
 			Integer instructorId = Integer.parseInt(request.get("instructor"));
 
 			Staff instructor = Staff.getByWcfcId(instructorId);
 			Student student = Student.getByWcfcId(wcfcId);
 			if (student != null) {
 				// Fill up the student with all the passed values
-				student = populateStudent(instructor, wcfcId, request);
+				student = populateStudent(student, instructor, wcfcId, request);
 				
 				// Commit the student to the database
 				student.save();
 				LOG.info("Student {} added with instructor {}", wcfcId, instructor.getName());
+				return Response.ok().entity(student).build();
 			} else {
 				LOG.info("Student {} already exists", wcfcId);
+				return Response.status(405).build();
 			}
-			
-			return Response.ok().build();
 		} else {
 			return Response.status(403).build();
 		}
 	}
 	
 	private Student populateStudent(Staff instructor, Integer wcfcId, Map<String, String> request) {
+		return this.populateStudent(null, instructor, wcfcId, request);
+	}
+	
+	private Student populateStudent(Student student, Staff instructor, Integer wcfcId, Map<String, String> request) {
 		String fname = request.get("fname");
 		String lname = request.get("lname");
 		String startDate = request.get("startDate");
@@ -502,9 +511,13 @@ public class StudentsResource {
 		if (request.get("startHours") != null) {
 			startHours = Double.parseDouble(request.get("startHours"));
 		}
+
+		// Set the starting state for a new student, otherwise just update
+		if (student == null) {
+			student = new Student(fname, lname, wcfcId);
+			student.setStart(instructor, startDate, startHours);
+		}
 		
-		Student student = new Student(fname, lname, wcfcId);
-		student.setStart(instructor, startDate, startHours);
 		String soloDate = request.get("soloDate");
 		if (soloDate != null) {
 			student.setSoloDate(soloDate);

@@ -56,7 +56,6 @@
 			});
 			if (response.ok) {
 				let student = await response.json();
-                console.log(student);
 
 				fname = student.firstName;
 				lname = student.lastName;
@@ -104,8 +103,29 @@
                 notifier.success('Student created.');
                 clearStudent(true);
             } else {
-                console.log(response);
                 notifier.danger('Student creation failed.');
+            }
+        }
+    }
+
+	async function updateStudent() {
+        // Validate that we have all the _required_ information
+        if (wcfcId === null || fname === null || lname === null || startDate === null || instructor === null) {
+            notifier.danger('WCFC Member ID, first name, last name, start date, and instructor are required.');
+        } else {
+            const json = createStudentData();
+            const response = await fetch('/api/student', {
+                method: 'put',
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify(json)
+            });
+            if (response.ok) {
+                notifier.success('Student updated.');
+                clearStudent(true);
+            } else {
+                notifier.danger('Student update failed.');
             }
         }
     }
@@ -127,13 +147,10 @@
         if (note !== null)  data['note'] = note;
         if (instructor !== null) data['instructor'] = instructor.id;
 
-        console.log('data : ', data);
-
         return data;
     }
 
     async function uploadFlightRecord() {
-        console.log('uploadFlightRecord');
         if (files == null || wcfcId == null || certificateDate == null) {
             notifier.danger("All values must be provided.")
         } else {
@@ -148,21 +165,13 @@
             if (response.ok) {
                 notifier.success('File uploaded successfully');
             } else {
-                console.log(response);
                 notifier.danger('File failed to upload (not a CSV??)');
             }
             files = null;
         }
     }
 
-	function updateExisting() {
-		console.log('updateExisting()');
-        console.log('instructor : ', instructor);
-        clearStudent(true);
-	}
-
 	function clearStudent(clearId) {
-		console.log('clearStudent()');
 		fname = null;
 		lname = null;
 		startDate = null;
@@ -254,9 +263,9 @@
 
 			{#if $user && admin === true}
 				<tr><td colspan="4" class="heading">Administrative Use Only</td></tr>
-				<tr><td>Active student :</td>
-                    <td><input type="checkbox" bind:value={active} bind:checked={active} /></td>
-					<td>Exclude from stats:</td><td><input type="checkbox" bind:value={exclude} bind:checked={exclude} /></td>
+				<tr>
+					<td>Active student :</td><td><input type="checkbox" bind:checked={active} /></td>
+					<td>Exclude from stats:</td><td><input type="checkbox" bind:checked={exclude} /></td>
                 </tr>
 
                 <tr><td class="note">Instructor : </td>
@@ -281,7 +290,7 @@
             Create New Student
         </button>
 	{:else}
-		<button onclick={() => {wcfcId = null;updateExisting();}}>
+		<button onclick={() => {updateStudent();}}>
             Update Existing Student
         </button>
 	{/if}

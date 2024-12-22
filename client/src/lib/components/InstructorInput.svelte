@@ -32,7 +32,6 @@
 			});
 			if (response.ok) {
 				let instructor = await response.json();
-                console.log(instructor);
 
 				fname = instructor.firstName;
 				lname = instructor.lastName;
@@ -65,7 +64,6 @@
                 notifier.success('Instructor created.');
                 clearInstructor(true);
             } else {
-                console.log(response);
                 notifier.danger('Instructor creation failed.');
             }
         }
@@ -73,11 +71,6 @@
 
 	async function updateInstructor() {
         // Validate that we have all the _required_ information
-		console.log(wcfcId);
-		console.log(fname);
-		console.log(lname);
-		console.log(email);
-		
 		if (wcfcId === null || fname === null || lname === null || email === null ) {
             notifier.danger('WCFC Member ID, first name, last name, start, and email are required.');
         } else {
@@ -93,7 +86,6 @@
                 notifier.success('Instructor updated.');
                 clearInstructor(true);
             } else {
-                console.log(response);
                 notifier.danger('Instructor update failed.');
             }
         }
@@ -109,13 +101,10 @@
         if (active !== null)  data['active'] = active;
         if (note !== null)  data['note'] = note;
 
-        console.log('data : ', data);
-
         return data;
     }
 
 	function clearInstructor(clearId) {
-		console.log('clearInstructor()');
 		fname = null;
 		lname = null;
 		email = null;

@@ -37,7 +37,7 @@ public class Student {
 	private Integer wcfcId;
 	private String note;
 	
-	private Boolean exclude = false;
+	private Boolean exclude;
 	
 	private Boolean active;
 	private Date startDate;
@@ -57,6 +57,7 @@ public class Student {
 	
 	public Student(String fname, String lname, Integer wcfcId) {
 		this.active = true;
+		this.exclude = false;
 		this.fname = fname;
 		this.lname = lname;
 		this.wcfcId = wcfcId;
@@ -113,7 +114,6 @@ public class Student {
 	}
 
 	public void setStart(Staff instructor, String startDate, Double startHours) {
-		addInstructor(instructor);
 		this.startDate = convertToDate(startDate);
 		this.startHours = startHours;
 		addInstructor(instructor);
