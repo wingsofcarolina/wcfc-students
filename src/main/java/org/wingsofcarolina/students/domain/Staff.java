@@ -32,6 +32,8 @@ public class Staff {
 	@Transient
 	private String token;
 	private List<Role> roles;
+
+	private String note;
 	
 	public static String ID_KEY = "Staff";
 
@@ -55,6 +57,10 @@ public class Staff {
 		return email;
 	}
 
+	public void setEmail(String email) {
+		this.email = email;
+	}
+	
 	public String getUUID() {
 		return uuid;
 	}
@@ -125,6 +131,14 @@ public class Staff {
 		this.token = token;
 	}
 
+	public String getNote() {
+		return note;
+	}
+
+	public void setNote(String note) {
+		this.note = note;
+	}
+	
 	public List<Role> getRoles() {
 		return roles;
 	}
@@ -138,6 +152,10 @@ public class Staff {
 		return active;
 	}
 
+	public void setActive(Boolean active) {
+		this.active = active;
+	}
+	
 	public void activate() {
 		this.active = true;
 		save();

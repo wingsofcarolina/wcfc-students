@@ -318,10 +318,14 @@ public class StudentsResource {
 			String fname = request.get("fname");
 			String lname = request.get("lname");
 			String email = request.get("email");
+			String note = request.get("note");
+			Boolean active = Boolean.valueOf(request.get("active"));
 			
 			Staff staff = Staff.getByWcfcId(wcfcId);
 			if (staff == null) {
 				staff = new Staff(email, fname, lname, roles);
+				staff.setWcfcId(wcfcId);
+				if (note != null) staff.setNote(note);
 				staff.save();
 				return Response.ok().entity(staff).build();
 			} else {
@@ -332,6 +336,40 @@ public class StudentsResource {
 		}
 	}
 	
+	@PUT
+	@Path("instructor")
+	@Produces(MediaType.APPLICATION_JSON)
+	public Response updateInstructor(@CookieParam("wcfc.students.token") Cookie cookie,
+			Map<String, String> request) {
+
+		List<Role> roles = new ArrayList<Role>();
+		roles.add(Role.INSTRUCTOR);
+		
+		Staff user = AuthUtils.instance().getStaffFromCookie(cookie);
+		if (user != null && user.isAdmin()) {
+			Integer wcfcId = Integer.parseInt(request.get("wcfcId"));
+			String fname = request.get("fname");
+			String lname = request.get("lname");
+			String email = request.get("email");
+			String note = request.get("note");
+			Boolean active = Boolean.valueOf(request.get("active"));
+
+			Staff staff = Staff.getByWcfcId(wcfcId);
+			if (staff != null) {
+				if (fname != null) staff.setFirstName(fname);
+				if (lname != null) staff.setLastName(lname);
+				if (email != null) staff.setEmail(email);
+				if (note != null) staff.setNote(note);
+				staff.setActive(active);
+				staff.save();
+				return Response.ok().entity(staff).build();
+			} else {
+				return Response.status(404).build();
+			}
+		} else {
+			return Response.status(403).build();
+		}
+	}
 	@GET
 	@Path("statistics")
 	@Produces(MediaType.APPLICATION_JSON)

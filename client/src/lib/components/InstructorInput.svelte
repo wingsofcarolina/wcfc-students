@@ -71,6 +71,34 @@
         }
     }
 
+	async function updateInstructor() {
+        // Validate that we have all the _required_ information
+		console.log(wcfcId);
+		console.log(fname);
+		console.log(lname);
+		console.log(email);
+		
+		if (wcfcId === null || fname === null || lname === null || email === null ) {
+            notifier.danger('WCFC Member ID, first name, last name, start, and email are required.');
+        } else {
+            const json = createInstructorData();
+            const response = await fetch('/api/instructor', {
+                method: 'put',
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify(json)
+            });
+            if (response.ok) {
+                notifier.success('Instructor updated.');
+                clearInstructor(true);
+            } else {
+                console.log(response);
+                notifier.danger('Instructor update failed.');
+            }
+        }
+	}
+
     function createInstructorData() {
         const data = {}
 
@@ -85,13 +113,6 @@
 
         return data;
     }
-
-
-	function updateExisting() {
-		console.log('updateExisting()');
-        console.log('instructor : ', instructor);
-        clearInstructor(true);
-	}
 
 	function clearInstructor(clearId) {
 		console.log('clearInstructor()');
@@ -127,6 +148,9 @@
 			<tr><td>First Name :</td><td><input name="firstName" bind:value={fname} /></td></tr>
 			<tr><td>Last Name :</td><td><input name="lastName" bind:value={lname} /></td></tr>
 			<tr><td>Email Address :</td><td><input name="email" bind:value={email} /></td></tr>
+			<tr><td>Active instructor :</td>
+				<td><input type="checkbox" bind:checked={active} /></td>
+			</tr>
 			<tr>
 				<td class="note">Note : </td>
 				<td colspan="3"><textarea bind:value={note} rows="4" cols="50"></textarea></td>
@@ -138,7 +162,7 @@
             Create New Instructor
         </button>
 	{:else}
-		<button onclick={() => {wcfcId = null;updateExisting();}}>
+		<button onclick={() => {updateInstructor()}}>
             Update Existing Instructor
         </button>
 	{/if}
