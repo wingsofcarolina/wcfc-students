@@ -75,6 +75,10 @@ public class FlightRecord {
 		calculateStatistics();
 	}
 	
+	public Integer getWcfcId() {
+		return wcfcId;
+	}
+
 	public List<String[]> readAllLines(InputStream is) throws Exception {
 	    try (Reader reader = new BufferedReader(new InputStreamReader(is, "UTF-8"))) {
 	        try (CSVReader csvReader = new CSVReader(reader)) {

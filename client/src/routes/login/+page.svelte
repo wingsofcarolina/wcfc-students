@@ -27,7 +27,7 @@
 		});
 
 		if (!response.ok) {
-			notifier.warning('Request failed, contact instructor(s) for help.');
+			notifier.warning('Request failed, contact admin for help.');
 		} else {
 			notifier.success('Authentication requested.');
 			email = null;

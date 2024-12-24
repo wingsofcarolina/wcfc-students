@@ -13,7 +13,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.wingsofcarolina.students.authentication.AuthUtils;
 import org.wingsofcarolina.students.common.RuntimeExceptionMapper;
-import org.wingsofcarolina.students.email.EmailUtils;
 import org.wingsofcarolina.students.healthcheck.MinimalHealthCheck;
 import org.wingsofcarolina.students.persistence.Persistence;
 import org.wingsofcarolina.students.resources.StudentsResource;
@@ -91,7 +90,7 @@ public class StudentsService extends Application<StudentsConfiguration> {
 
 		// Now set up the API
 		env.jersey().register(new StudentsResource(config));
-		env.jersey().register(new TestResource(config));
+		//env.jersey().register(new TestResource(config));
 		env.healthChecks().register("check", new MinimalHealthCheck());
 	}
 	

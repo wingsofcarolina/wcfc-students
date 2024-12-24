@@ -2,4 +2,4 @@
     import StudentInput from '$lib/components/StudentInput.svelte'
 </script>
 
-<StudentInput />
+<StudentInput admin=true />

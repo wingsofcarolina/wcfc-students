@@ -1,0 +1,23 @@
+#!/bin/bash
+
+. ../.bash_aliases
+
+if [ $# == 1 ]; then
+  version=$1
+
+  # First, back up the database
+  image=`docker ps --format "{{.Image}}" | grep quiz`
+  running=`echo  "${image##*:}"`
+  now=`date +%F`
+  backup="backup/mongodb-${running}-${now}.dump"
+  echo "Backing up to "${backup}
+  docker exec mongo-6.0.1 sh -c 'mongodump --archive' > ${backup}
+
+  # Then bring down the old, and launch the new
+  docker compose down
+  docker_rmi students
+  sed -e "s/{VERSION}/${version}/" <docker-compose.tmpl >docker-compose.yml
+  docker compose up -d
+else
+  echo "usage : deploy <docker tag>"
+fi

@@ -61,7 +61,7 @@
         {/if}
     </div>
 {:else}
-    <StudentInput bind:wcfcId={wcfcId} on:message={handleChange} />
+    <StudentInput admin=false bind:wcfcId={wcfcId} on:message={handleChange} />
 {/if}
 
 <style>

@@ -171,6 +171,9 @@
             });
             if (response.ok) {
                 notifier.success('File uploaded successfully');
+				dispatch('message', {
+					value: wcfcId,
+				});
             } else {
                 notifier.danger('File failed to upload (not a CSV??)');
             }

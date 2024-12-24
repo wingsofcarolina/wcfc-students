@@ -24,7 +24,7 @@ public class Persistence {
 
 	public Persistence initialize(String mongodb, String database) {
 		if (instance == null) {
-			LOG.info("Connecting to MongoDB with '{}'", mongodb);
+			LOG.info("Connecting to MongoDB with '{}' using database '{}'", mongodb, database);
 			datastore = Morphia.createDatastore(MongoClients.create(mongodb), database);
 			datastore.getMapper().mapPackage("dev.morphia.example");
 			datastore.ensureIndexes();

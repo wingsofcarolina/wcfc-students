@@ -3,8 +3,8 @@
 # Location of the MongoDB server
 # If on a Docker network, just give the name of the MongoDB
 # container. Otherwise give the IP:PORT for the MongoDB process.
-mongodb: ${MONGODB!'mongodb'}
-database: ${DATABASE!'student-stats'}
+mongodb: ${MONGODB!'mongodb://mongodb:27017'}
+database: ${DATABASE!'students'}
 
 # Operational mode, DEV or PROD
 mode: ${MODE!'PROD'}

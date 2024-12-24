@@ -36,7 +36,7 @@ elif [ $pause == 1 ]; then
   DEBUG_ARGS="-Xdebug -Xrunjdwp:server=y,transport=dt_socket,address=8000,suspend=y"
 fi
 
-if [ "$1" == "/bin/bash" ]; then
+if [ "$1" == "/bin/sh" ]; then
   exec /bin/sh
 else
   exec java --add-opens java.base/java.lang=ALL-UNNAMED ${DEBUG_ARGS} -jar students.jar server configuration.ftl

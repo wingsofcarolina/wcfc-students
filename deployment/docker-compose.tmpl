@@ -1,0 +1,19 @@
+services:
+
+  quiz:
+    container_name: students.server
+    image: reg.planez.co/students:{VERSION}
+    volumes:
+     - ./data:/data
+     - /var/log/wcfc:/log
+    environment:
+     - MODE="PROD"
+     - MONGODB="mongodb://mongodb:27017"
+    ports:
+     - "9300:9300"
+    networks:
+     - opus-net
+
+networks:
+  opus-net:
+    external: true

@@ -1,22 +1,30 @@
 <script>
+	import { onMount } from 'svelte';
 	import Switch from '$lib/components/Switch.svelte'
 
-    let { students, wcfcId = $bindable() } = $props();
+    let { admin = false, students, wcfcId = $bindable() } = $props();
 
     let activeOnly = $state('on');
+
+    onMount(async () => {
+        console.log('admin === ', admin);
+	});
 </script>
 
 <Switch bind:value={activeOnly} label="Active Students Only" fontSize={24} design="slider" />
 <table>
     <tbody>
-        <tr><th colspan=2></th><th>Start</th><th colspan=2>Solo</th><th colspan=2>Checkride</th></tr>
+        <tr>
+            <th colspan=2>&nbsp;</th>
+            <th>Start</th><th colspan=2>Solo</th><th colspan=2>Checkride</th>
+        </tr>
         <tr>
             <th>Name</th><th>Member</th>
             <th>Date</th><th>Date</th><th>Hours</th><th>Date</th><th>Hours</th>
-            <th></th>
+            <th>&nbsp;</th>
         </tr>
         {#each students as student}
-            {#if activeOnly !== 'on' || student.active === true}
+            {#if (activeOnly !== 'on' || student.active === true) && (admin === true || student.completed === false)}
                 <tr class="type">
                     <td class="label">{student.lastName}, {student.firstName}</td>
                     <td>{student.wcfcId}</td>

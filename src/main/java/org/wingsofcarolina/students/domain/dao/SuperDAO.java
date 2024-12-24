@@ -56,12 +56,12 @@ public class SuperDAO {
 		}
 	}
 	      
-	public void save(Object user) {
-		ds.save(user);
+	public void save(Object entity) {
+		ds.save(entity);
 	}
 	
-	public void delete(Object user) {
-		ds.delete(user);
+	public void delete(Object entity) {
+		ds.delete(entity);
 	}
 	
 	private String collectionName(Class<?> clazz) throws IllegalAccessException, IllegalArgumentException, InvocationTargetException {
