@@ -68,7 +68,6 @@ public class TestResource {
 		makeAdmins();
 		makeUsers();
 		makeStudents();
-		makeData();
 
 		return Response.ok().entity("{}").build();
 	}

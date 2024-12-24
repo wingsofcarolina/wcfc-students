@@ -1,7 +1,10 @@
 <script>
 	import { onMount } from 'svelte';
+	import { createEventDispatcher } from 'svelte';
 	import { user } from '$lib/store.js';
 	import { notifier } from '@beyonk/svelte-notifications';
+
+	const dispatch = createEventDispatcher();
 
 	let { wcfcId = $bindable() } = $props();
 
@@ -123,12 +126,16 @@
             });
             if (response.ok) {
                 notifier.success('Student updated.');
+				dispatch('message', {
+					value: wcfcId,
+				});
                 clearStudent(true);
             } else {
                 notifier.danger('Student update failed.');
             }
         }
     }
+
 
     function createStudentData() {
         const data = {}

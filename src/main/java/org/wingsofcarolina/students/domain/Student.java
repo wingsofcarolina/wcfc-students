@@ -38,6 +38,7 @@ public class Student {
 	private String note;
 	
 	private Boolean exclude;
+	private Boolean uploaded;
 	
 	private Boolean active;
 	private Date startDate;
@@ -58,6 +59,7 @@ public class Student {
 	public Student(String fname, String lname, Integer wcfcId) {
 		this.active = true;
 		this.exclude = false;
+		this.uploaded = false;
 		this.fname = fname;
 		this.lname = lname;
 		this.wcfcId = wcfcId;
@@ -146,12 +148,11 @@ public class Student {
 		return soloDate;
 	}
 
-	public void setSoloDate(Date soloDate) {
-		this.soloDate = soloDate;
-	}
-
 	public void setSoloDate(String soloDate) {
-		this.soloDate = convertToDate(soloDate);
+		if (soloDate != null)
+			this.soloDate = convertToDate(soloDate);
+		else
+			this.soloDate = null;
 	}
 
 	public Double getSoloHours() {
@@ -166,12 +167,11 @@ public class Student {
 		return certificateDate;
 	}
 
-	public void setCertificateDate(Date certificateDate) {
-		this.certificateDate = certificateDate;
-	}
-
 	public void setCertificateDate(String certificateDate) {
-		this.certificateDate = convertToDate(certificateDate);
+		if (certificateDate != null)
+			this.certificateDate = convertToDate(certificateDate);
+		else
+			this.certificateDate = null;
 	}
 
 	public Double getCertificateHours() {
@@ -220,6 +220,22 @@ public class Student {
 	
 	public Boolean isActive() {
 		return active;
+	}
+	
+	public Boolean getUploaded() {
+		return uploaded;
+	}
+	
+	public void setUploaded(Boolean uploaded) {
+		this.uploaded = uploaded;
+	}
+
+	public boolean isCompleted() {
+		return uploaded == true && certificateDate != null;
+	}
+	
+	public boolean isIncomplete() {
+		return uploaded == false && certificateDate != null;
 	}
 	
 	public void addInstructor(Staff instructor) {

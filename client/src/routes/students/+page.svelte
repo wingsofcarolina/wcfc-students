@@ -31,7 +31,6 @@
             },
         });
         if (!response.ok) {
-            console.log("Status : ", response.status);
             if (response.status == 401) {
                 console.log("User not authenticated, redirecting to login");
                 goto("login");
@@ -45,8 +44,8 @@
         }
     };
 
-    function handleChange() {
-        console.log("handleChange()", toggleStatus);
+    function handleChange(e) {
+        getStudents();
     }
 </script>
 
@@ -62,7 +61,7 @@
         {/if}
     </div>
 {:else}
-    <StudentInput bind:wcfcId={wcfcId} />
+    <StudentInput bind:wcfcId={wcfcId} on:message={handleChange} />
 {/if}
 
 <style>

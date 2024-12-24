@@ -402,6 +402,29 @@ public class StudentsResource {
 	}
 
 	@GET
+	@Path("students/incomplete")
+	@Produces(MediaType.APPLICATION_JSON)
+	public Response getIncomplete(@CookieParam("wcfc.students.token") Cookie cookie) {
+		Map<String, Object> reply = new HashMap<String, Object>();
+		
+		Staff staff = AuthUtils.instance().getStaffFromCookie(cookie);
+		if (staff != null) {
+			List<Student> students = Student.getAll();
+			Iterator<Student> it = students.iterator();
+			while (it.hasNext()) {
+				Student student = it.next();
+				if ( ! student.isIncomplete()) {
+					it.remove();
+				}
+			}
+			reply.put("students", students);
+			return Response.ok().entity(reply).build();
+		} else {
+			return Response.status(404).build();
+		}
+	}
+
+	@GET
 	@Path("student/{member}")
 	@Produces(MediaType.APPLICATION_JSON)
 	public Response getStudents(@CookieParam("wcfc.students.token") Cookie cookie,
@@ -519,18 +542,24 @@ public class StudentsResource {
 		}
 		
 		String soloDate = request.get("soloDate");
-		if (soloDate != null) {
+		if (soloDate != null&& ( ! soloDate.isEmpty())) {
 			student.setSoloDate(soloDate);
 			if (request.get("soloHours") != null) {
 				student.setSoloHours(Double.parseDouble(request.get("soloHours")));
 			}
+		} else {
+			student.setSoloDate(null);
+			student.setSoloHours(null);
 		}
 		String certificateDate = request.get("certificateDate");
-		if (certificateDate != null) {
+		if (certificateDate != null && ( ! certificateDate.isEmpty())) {
 			student.setCertificateDate(certificateDate);
 			if (request.get("certificateHours") != null) {
 				student.setCertificateHours(Double.parseDouble(request.get("certificateHours")));
 			}
+		} else {
+			student.setCertificateDate(null);
+			student.setCertificateHours(null);
 		}
 		String note = request.get("note");
 		if (note != null) {
@@ -547,7 +576,7 @@ public class StudentsResource {
 	@Consumes(MediaType.MULTIPART_FORM_DATA)
 	@Produces(MediaType.APPLICATION_JSON)
 	public Response upload(@CookieParam("wcfc.students.token") Cookie cookie,
-			@FormDataParam("member") Integer member,
+			@FormDataParam("wcfcId") Integer wcfcId,
 			@FormDataParam("checkride") String checkride,
 			@FormDataParam("file") InputStream uploadedInputStream,
 			@FormDataParam("file") FormDataContentDisposition fileDetails)
@@ -555,14 +584,19 @@ public class StudentsResource {
 		
 		Staff staff = AuthUtils.instance().getStaffFromCookie(cookie);
 		if (staff.isAdmin()) {
-			FlightRecord record = FlightRecord.getByWcfcId(member);
+			FlightRecord record = FlightRecord.getByWcfcId(wcfcId);
 			if (record != null) {
 				// Any existing record is being replaced, wholesale, by the new
 				record.delete();
 			}
 			
-			record = new FlightRecord(member, checkride, uploadedInputStream);
+			record = new FlightRecord(wcfcId, checkride, uploadedInputStream);
 			record.save();
+			
+			// Mark the student as having completed training
+			Student student = Student.getByWcfcId(wcfcId);
+			student.setUploaded(true);
+			student.save();
 		}
 
 		return Response.ok().entity("{}").build();
