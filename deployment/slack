@@ -1,0 +1,9 @@
+#!/bin/sh
+MSG=$1
+TOKEN="REDACTED"
+
+curl -s \
+	-d "text=:thumbsup: ${MSG}" \
+	-d "channel=notification" \
+	-H "Authorization: Bearer ${TOKEN}" \
+	-X POST https://slack.com/api/chat.postMessage > /dev/null
