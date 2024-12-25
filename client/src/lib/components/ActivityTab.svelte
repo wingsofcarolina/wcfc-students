@@ -108,12 +108,11 @@
         color:teal;
         text-align: left;
         padding-top: 10px;
-        border-collapse: separate;
-        border-spacing: 0 15px;
     }
     table, th {
         border: 1px solid;
         width: 100%;
+        border-collapse: collapse;
     }
     td {
         text-align: center;
