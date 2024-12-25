@@ -166,6 +166,10 @@ public class Staff {
 		save();
 	}
 
+	public int compareTo(Staff staff) {
+		return this.wcfcId.compareTo(staff.getWcfcId());
+	}
+	
 	@Override
 	public String toString() {
 		return "Staff [email=" + email + ", firstname=" + fname + ", lastname=" + lname + ", isAdmin=" + isAdmin() + "]";

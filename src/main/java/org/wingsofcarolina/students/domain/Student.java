@@ -290,6 +290,11 @@ public class Student {
 	    return timeUnit.convert(diffInMillies,TimeUnit.MILLISECONDS);
 	}
 	
+
+	public int compareInstructors(Student student) {
+		return instructor.getWcfcId().compareTo(student.getInstructor().getWcfcId());
+	}
+	
 	/*
 	 * Database Management Functionality
 	 */

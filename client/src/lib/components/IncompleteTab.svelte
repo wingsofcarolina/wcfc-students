@@ -41,7 +41,6 @@
     };
 
     function handleMessage(event) {
-        console.log('Changed : ', event.detail);
         loadIncomplete();
         wcfcId = null;
     }

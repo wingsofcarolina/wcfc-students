@@ -425,6 +425,64 @@ public class StudentsResource {
 	}
 
 	@GET
+	@Path("students/active")
+	@Produces(MediaType.APPLICATION_JSON)
+	public Response getActive(@CookieParam("wcfc.students.token") Cookie cookie) {
+		Map<Integer,List<Student>> result = new HashMap<Integer,List<Student>>();
+		
+		Staff staff = AuthUtils.instance().getStaffFromCookie(cookie);
+		if (staff != null) {
+			List<Student> students = Student.getAll();
+			Iterator<Student> it = students.iterator();
+			while (it.hasNext()) {
+				Student student = it.next();
+				boolean a = student.isActive();
+				boolean b = ! student.isCompleted();
+				boolean c = student.getCertificateDate() == null;
+				if ( a && b && c ) {
+					if (result.get(student.getInstructor().getWcfcId()) == null) {
+						result.put(student.getInstructor().getWcfcId(), new ArrayList<Student>());
+					}
+					List<Student> list = result.get(student.getInstructor().getWcfcId());
+					list.add(student);
+				}
+			}
+
+			// Now build some structure that JS actually can tolerate
+			List<Tuple> list = new ArrayList<Tuple>();
+			for (Map.Entry<Integer, List<Student>> entry : result.entrySet()) {
+	            System.out.println("Key: " + entry.getKey() + ", Value: " + entry.getValue());
+	            List<Student> s =  entry.getValue();
+	            Staff instructor = Staff.getByWcfcId(entry.getKey());
+	            for (int i = 0; i < s.size(); i++) {
+	            	list.add(new Tuple(instructor, s.get(i)));
+	            }
+	        }
+			
+			return Response.ok().entity(list).build();
+		} else {
+			return Response.status(404).build();
+		}
+	}
+	
+	@SuppressWarnings("unused")
+	private class Tuple {
+		private Staff instructor;
+		private Student student;
+
+		public Tuple(Staff instructor, Student student) {
+			this.instructor = instructor;
+			this.student = student;
+		}
+		public Staff getInstructor() {
+			return instructor;
+		}
+		public Student getStudent() {
+			return student;
+		}
+	}
+	
+	@GET
 	@Path("student/{member}")
 	@Produces(MediaType.APPLICATION_JSON)
 	public Response getStudents(@CookieParam("wcfc.students.token") Cookie cookie,
