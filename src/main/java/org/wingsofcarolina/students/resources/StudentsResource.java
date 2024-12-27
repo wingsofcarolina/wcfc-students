@@ -485,7 +485,7 @@ public class StudentsResource {
 	@GET
 	@Path("student/{member}")
 	@Produces(MediaType.APPLICATION_JSON)
-	public Response getStudents(@CookieParam("wcfc.students.token") Cookie cookie,
+	public Response getStudent(@CookieParam("wcfc.students.token") Cookie cookie,
 			@PathParam("member") Integer member) {
 		Staff staff = AuthUtils.instance().getStaffFromCookie(cookie);
 		if (staff != null) {
@@ -501,6 +501,24 @@ public class StudentsResource {
 		return Response.status(404).build();
 	}
 
+	@GET
+	@Path("student/{member}/instructors")
+	@Produces(MediaType.APPLICATION_JSON)
+	public Response getStudentInstructors(@CookieParam("wcfc.students.token") Cookie cookie,
+			@PathParam("member") Integer member) {
+		Staff staff = AuthUtils.instance().getStaffFromCookie(cookie);
+		if (staff != null) {
+			Student student = Student.getByWcfcId(member);
+			if (student != null) {
+				if (staff.isAdmin() || student.studentFor(staff)) {
+					return Response.ok().entity(student.getInstructors()).build();
+				} else {
+					return Response.status(404).build();
+				}
+			}
+		}
+		return Response.status(404).build();
+	}
 	@DELETE
 	@Path("student/{member}")
 	@Produces(MediaType.APPLICATION_JSON)

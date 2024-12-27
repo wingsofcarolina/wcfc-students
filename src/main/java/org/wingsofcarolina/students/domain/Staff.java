@@ -31,6 +31,8 @@ public class Staff {
 	private String password;
 	@Transient
 	private String token;
+	
+	@JsonIgnore
 	private List<Role> roles;
 
 	private String note;

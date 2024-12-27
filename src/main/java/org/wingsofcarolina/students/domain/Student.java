@@ -50,6 +50,7 @@ public class Student {
 	
 	@Reference
 	private Staff instructor; // Current instructor
+	@JsonIgnore
 	private List<Staff> instructors = new ArrayList<Staff>();
 	
 	public static String ID_KEY = "Students";
