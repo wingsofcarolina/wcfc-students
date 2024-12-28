@@ -386,7 +386,7 @@ public class StudentsResource {
 	}
 	
 	@GET
-	@Path("students")
+	@Path("students/unfinished")
 	@Produces(MediaType.APPLICATION_JSON)
 	public Response getStudents(@CookieParam("wcfc.students.token") Cookie cookie) {
 		Map<String, Object> reply = new HashMap<String, Object>();
@@ -394,7 +394,15 @@ public class StudentsResource {
 		Staff staff = AuthUtils.instance().getStaffFromCookie(cookie);
 		if (staff != null) {
 			reply.put("instructor", staff);
-			reply.put("students", Student.getAll(staff));
+			List<Student> students = Student.getAll(staff);
+			Iterator<Student> it = students.iterator();
+			while (it.hasNext()) {
+				Student student = it.next();
+				if (student.getCertificateDate() != null || student.isCompleted() || student.getUploaded() == true) {
+					it.remove();
+				}
+			}
+			reply.put("students", students);
 			return Response.ok().entity(reply).build();
 		} else {
 			return Response.status(404).build();
@@ -483,18 +491,18 @@ public class StudentsResource {
 	}
 	
 	@GET
-	@Path("student/{member}")
+	@Path("student/{id}")
 	@Produces(MediaType.APPLICATION_JSON)
 	public Response getStudent(@CookieParam("wcfc.students.token") Cookie cookie,
-			@PathParam("member") Integer member) {
+			@PathParam("id") Integer wcfcId) {
 		Staff staff = AuthUtils.instance().getStaffFromCookie(cookie);
 		if (staff != null) {
-			Student student = Student.getByWcfcId(member);
+			Student student = Student.getByWcfcId(wcfcId);
 			if (student != null) {
 				if (staff.isAdmin() || student.studentFor(staff)) {
 					return Response.ok().entity(student).build();
 				} else {
-					return Response.status(404).build();
+					return Response.status(404).entity("{ \"message\" : \"Not the current instructor's student.\" }").build();
 				}
 			}
 		}
@@ -502,31 +510,57 @@ public class StudentsResource {
 	}
 
 	@GET
-	@Path("student/{member}/instructors")
+	@Path("student/{id}/instructors")
 	@Produces(MediaType.APPLICATION_JSON)
 	public Response getStudentInstructors(@CookieParam("wcfc.students.token") Cookie cookie,
-			@PathParam("member") Integer member) {
+			@PathParam("id") Integer wcfcId) {
 		Staff staff = AuthUtils.instance().getStaffFromCookie(cookie);
 		if (staff != null) {
-			Student student = Student.getByWcfcId(member);
+			Student student = Student.getByWcfcId(wcfcId);
 			if (student != null) {
 				if (staff.isAdmin() || student.studentFor(staff)) {
 					return Response.ok().entity(student.getInstructors()).build();
 				} else {
-					return Response.status(404).build();
+					return Response.status(404).entity("{ \"message\" : \"Not the current instructor's student.\" }").build();
 				}
 			}
 		}
 		return Response.status(404).build();
 	}
+	
+
+	@GET
+	@Path("student/{id}/flights")
+	@Produces(MediaType.APPLICATION_JSON)
+	public Response getStudentFlights(@CookieParam("wcfc.students.token") Cookie cookie,
+			@PathParam("id") Integer wcfcId) {
+		Staff staff = AuthUtils.instance().getStaffFromCookie(cookie);
+		if (staff != null) {
+			Student student = Student.getByWcfcId(wcfcId);
+			if (student != null) {
+				if (staff.isAdmin() || student.studentFor(staff)) {
+					FlightRecord record = FlightRecord.getByWcfcId(student.getWcfcId());
+					if (record != null) {
+						return Response.ok().entity(record).build();
+					} else {
+						return Response.status(404).entity("{ \"message\" : \"No flight record exists for student.\" }").build();
+					}
+				} else {
+					return Response.status(404).entity("{ \"message\" : \"Not the current instructor's student.\" }").build();
+				}
+			}
+		}
+		return Response.status(404).build();
+	}
+	
 	@DELETE
-	@Path("student/{member}")
+	@Path("student/{id}")
 	@Produces(MediaType.APPLICATION_JSON)
 	public Response deleteStudent(@CookieParam("wcfc.students.token") Cookie cookie,
-			@PathParam("member") Integer member) {
+			@PathParam("id") Integer wcfcId) {
 		Staff user = AuthUtils.instance().getStaffFromCookie(cookie);
 		if (user != null && user.isAdmin() == true) {
-			Student student = Student.getByWcfcId(member);
+			Student student = Student.getByWcfcId(wcfcId);
 			if (student != null) {
 				student.delete();
 				return Response.ok().build();

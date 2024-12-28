@@ -370,15 +370,7 @@
 	}
 	.heading {
 		font-size: 1.2em;
-		color: rgb(135, 206, 250);
-		padding-top: 2em;
-		padding-bottom: 0.5em;
-	}
-	.helptitle {
-		text-align: center;
-		text-decoration: underline;
-		font-size: 2em;
-		color: rgb(135, 206, 250);
+		color: teal;
 		padding-top: 2em;
 		padding-bottom: 0.5em;
 	}
@@ -393,10 +385,6 @@
 		margin-left: 10px;
         cursor: pointer;
 	}
-	.close {
-		float: right;
-		margin: 20px;
-	}
 	.uploadHelp {
 		visibility: hidden;
 		position: fixed;
@@ -407,12 +395,24 @@
 		transform: translate(-50%, -50%);
 		border-radius: 25px;
 		background: rgba(255, 255, 255, 1);
-		border: 3px solid rgb(135, 206, 250);
+		border: 3px solid teal;
 	}
 	.uploadHelp p {
 		margin-left: 30px;
 		margin-right: 30px;
 		margin-bottom: 5px;
+	}
+	.helptitle {
+		text-align: center;
+		text-decoration: underline;
+		font-size: 2em;
+		color: teal;
+		padding-top: 2em;
+		padding-bottom: 0.5em;
+	}
+	.close {
+		float: right;
+		margin: 20px;
 	}
 
     [type="file"] {
@@ -424,10 +424,10 @@
         width: 100%;
         margin-inline-end: 0;
         padding: 0.6rem;
-        background-color: rgb(135, 206, 250);
+        background-color: rgba(0, 128, 128, 0.295);
         color: smoke;
         border: none;
-        border-radius: 10px;
+        border-radius: 5px;
         text-transform: uppercase;
     }
 </style>

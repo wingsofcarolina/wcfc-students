@@ -17,7 +17,7 @@ onMount(async () => {
 <h1>About</h1>
 
 <p>
-	The WCFC Student Statistics has been created to collect
+	The WCFC Student Statistics server has been created to collect
 	student start and completion information. This is in an attempt to, over
 	time, characterize hours and calendar timeframes needed to complete the 
 	private pilot training. At this time we have only anecdotal information 
