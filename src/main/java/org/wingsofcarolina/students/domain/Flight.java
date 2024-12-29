@@ -34,10 +34,10 @@ public class Flight {
 		this.wcfcId = wcfcId;
 		
 		date = null;
-		hours = Double.parseDouble(line[4]);
-		aircraft = line[5];
+		hours = Double.parseDouble(line[5]);
+		aircraft = line[6];
 		
-		date = parseDate(line[2]);
+		date = parseDate(line[3]);
 	}
 
 	public static LocalDate parseDate(String dateString) throws DateTimeParseException {

@@ -55,7 +55,9 @@ public class FlightRecord {
 		Iterator<String[]> it = lines.iterator();
 		while (it.hasNext()) {
 			String[] line = it.next();
-			if ( ! line[3].equals("A")) {
+			// Only process "A" records, which are aircraft
+			// credit transactions. As per Sue Davis.
+			if ( ! line[4].equals("A")) {
 				it.remove();
 			} else {
 				Flight flight = new Flight(2888, line);
@@ -147,13 +149,17 @@ public class FlightRecord {
     public static Double median(List<Long> values) {
         Collections.sort(values);
 
-        if (values.size() % 2 == 1) {
-        	return values.get((values.size() + 1) / 2 - 1).doubleValue();
+        if ( ! values.isEmpty()) {
+	        if (values.size() % 2 == 1) {
+	        	return values.get((values.size() + 1) / 2 - 1).doubleValue();
+	        } else {
+	            double lower = values.get(values.size() / 2 - 1);
+	            double upper = values.get(values.size() / 2);
+	
+	            return (lower + upper) / 2.0;
+	        }
         } else {
-            double lower = values.get(values.size() / 2 - 1);
-            double upper = values.get(values.size() / 2);
-
-            return (lower + upper) / 2.0;
+        	return 0.0;
         }
     }
      
