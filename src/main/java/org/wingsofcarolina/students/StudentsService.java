@@ -90,7 +90,7 @@ public class StudentsService extends Application<StudentsConfiguration> {
 
 		// Now set up the API
 		env.jersey().register(new StudentsResource(config));
-		//env.jersey().register(new TestResource(config));
+		env.jersey().register(new TestResource(config));
 		env.healthChecks().register("check", new MinimalHealthCheck());
 	}
 	

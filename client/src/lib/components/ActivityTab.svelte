@@ -33,15 +33,13 @@
                 notifier.danger("Retrieve of student list failed.");
             }
         } else {
-            buckets = await response.json();
+            let reply = await response.json();
+            // Create a Javascript map from the serialized
+            // Java HashMap. Why this doesn't work out of
+            // the box is a bit of a puzzlement to me.
+            buckets = new Map(Object.entries(reply));
         }
     };
-
-    function instructorName(instructor) {
-        let name = instructor.firstName + ' ' + instructor.lastName;
-        instructorId = instructor.wcfcId;
-        return name;
-    }
 
 	function popup(classname, toggle) {
 		var y = document.getElementsByClassName(classname);
@@ -74,43 +72,43 @@
         <tbody>
 
             {#each buckets as bucket}
-                {#if instructorId != bucket.instructor.wcfcId}
-                    <tr>
-                        <td class=heading colspan=7>{instructorName(bucket.instructor)}</td>
-                    </tr>
-                    <tr>
-                        <th colspan=2>&nbsp;</th>
-                        <th>Start</th><th colspan=2>Solo</th><th colspan=2>Checkride</th>
-                    </tr>
-                    <tr>
-                        <th>Name</th><th>Member</th>
-                        <th>Date</th><th>Date</th><th>Hours</th><th>Date</th><th>Hours</th>
-                    </tr>
-                {/if}
                 <tr>
-                    <td class="label">{bucket.student.lastName}, {bucket.student.firstName}</td>
-                    <td>{bucket.student.wcfcId}</td>
-                    {#if bucket.student.startDate == null}
+                    <td class=heading colspan=7>{bucket[0]}</td>
+                </tr>
+                <tr>
+                    <th colspan=2>&nbsp;</th>
+                    <th>Start</th><th colspan=2>Solo</th><th colspan=2>Checkride</th>
+                </tr>
+                <tr>
+                    <th>Name</th><th>Member</th>
+                    <th>Date</th><th>Date</th><th>Hours</th><th>Date</th><th>Hours</th>
+                </tr>
+                {#each bucket[1] as student}
+                <tr>
+                    <td class="label">{student.lastName}, {student.firstName}</td>
+                    <td>{student.wcfcId}</td>
+                    {#if student.startDate == null}
                         <td>------</td>
                         <td>------</td>
                     {:else}
-                        <td>{new Date(bucket.student.startDate).toLocaleDateString("en-US")}</td>
+                        <td>{new Date(student.startDate).toLocaleDateString("en-US")}</td>
                     {/if}
-                    {#if bucket.student.soloDate == null}
+                    {#if student.soloDate == null}
                         <td>------</td>
                         <td>------</td>
                     {:else}
-                        <td>{new Date(bucket.student.soloDate).toLocaleDateString("en-US")}</td>
-                        <td>{bucket.student.soloHours.toFixed(1)}</td>
+                        <td>{new Date(student.soloDate).toLocaleDateString("en-US")}</td>
+                        <td>{student.soloHours.toFixed(1)}</td>
                     {/if}
-                    {#if bucket.student.certificateDate == null}
+                    {#if student.certificateDate == null}
                         <td>------</td>
                         <td>------</td>
                     {:else}
-                        <td>{new Date(bucket.student.certificateDate).toLocaleDateString("en-US")}</td>
-                        <td>{bucket.student.certificateHours.toFixed(1)}</td>
+                        <td>{new Date(student.certificateDate).toLocaleDateString("en-US")}</td>
+                        <td>{student.certificateHours.toFixed(1)}</td>
                     {/if}
                 </tr>
+                {/each}
             {/each}
                             
         </tbody>

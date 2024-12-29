@@ -21,7 +21,9 @@
 	"dependencies": {
 		"@beyonk/svelte-notifications": "^4.2.0",
 		"@sveltejs/adapter-static": "^3.0.6",
+		"@sveltejs/svelte-virtual-list": "^3.0.1",
 		"svelte-headlessui": "^0.0.45",
+		"svelte-tiny-virtual-list": "^2.1.2",
 		"svelte-transition": "^0.0.17"
 	}
 }

@@ -386,6 +386,19 @@ public class StudentsResource {
 	}
 	
 	@GET
+	@Path("students")
+	@Produces(MediaType.APPLICATION_JSON)
+	public Response getAllStudents(@CookieParam("wcfc.students.token") Cookie cookie) {
+		
+		Staff staff = AuthUtils.instance().getStaffFromCookie(cookie);
+		if (staff != null) {
+			List<Student> students = Student.getAll(staff);
+			return Response.ok().entity(students).build();
+		} else {
+			return Response.status(404).build();
+		}
+	}	
+	@GET
 	@Path("students/unfinished")
 	@Produces(MediaType.APPLICATION_JSON)
 	public Response getStudents(@CookieParam("wcfc.students.token") Cookie cookie) {
@@ -433,6 +446,27 @@ public class StudentsResource {
 	}
 
 	@GET
+	@Path("students/uploaded")
+	@Produces(MediaType.APPLICATION_JSON)
+	public Response getUploaded(@CookieParam("wcfc.students.token") Cookie cookie) {
+		
+		Staff staff = AuthUtils.instance().getStaffFromCookie(cookie);
+		if (staff != null) {
+			List<Student> students = Student.getAll();
+			Iterator<Student> it = students.iterator();
+			while (it.hasNext()) {
+				Student student = it.next();
+				if ( ! student.getUploaded() == true) {
+					it.remove();
+				}
+			}
+			return Response.ok().entity(students).build();
+		} else {
+			return Response.status(404).build();
+		}
+	}
+	
+	@GET
 	@Path("students/active")
 	@Produces(MediaType.APPLICATION_JSON)
 	public Response getActive(@CookieParam("wcfc.students.token") Cookie cookie) {
@@ -440,6 +474,8 @@ public class StudentsResource {
 		
 		Staff staff = AuthUtils.instance().getStaffFromCookie(cookie);
 		if (staff != null) {
+			Map<Staff, List<Student>> map = new HashMap<Staff, List<Student>>();
+
 			List<Student> students = Student.getAll();
 			Iterator<Student> it = students.iterator();
 			while (it.hasNext()) {
@@ -456,37 +492,17 @@ public class StudentsResource {
 				}
 			}
 
-			// Now build some structure that JS actually can tolerate
-			List<Tuple> list = new ArrayList<Tuple>();
-			for (Map.Entry<Integer, List<Student>> entry : result.entrySet()) {
-	            System.out.println("Key: " + entry.getKey() + ", Value: " + entry.getValue());
-	            List<Student> s =  entry.getValue();
+			Map<String, List<Student>> output = new HashMap<String, List<Student>> ();
+	        for (Map.Entry<Integer, List<Student>> entry : result.entrySet()) {
 	            Staff instructor = Staff.getByWcfcId(entry.getKey());
-	            for (int i = 0; i < s.size(); i++) {
-	            	list.add(new Tuple(instructor, s.get(i)));
-	            }
+	            List<Student> bucket = entry.getValue();
+	            String name = instructor.getFirstName() + " " + instructor.getLastName();
+	            output.put(name, bucket);
 	        }
-			
-			return Response.ok().entity(list).build();
+	        
+			return Response.ok().entity(output).build();
 		} else {
 			return Response.status(404).build();
-		}
-	}
-	
-	@SuppressWarnings("unused")
-	private class Tuple {
-		private Staff instructor;
-		private Student student;
-
-		public Tuple(Staff instructor, Student student) {
-			this.instructor = instructor;
-			this.student = student;
-		}
-		public Staff getInstructor() {
-			return instructor;
-		}
-		public Student getStudent() {
-			return student;
 		}
 	}
 	

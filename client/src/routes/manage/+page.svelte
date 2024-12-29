@@ -6,6 +6,7 @@
   import InstructorTab from "$lib/components/InstructorTab.svelte";
   import IncompleteTab from "$lib/components/IncompleteTab.svelte";
   import ActivityTab from "$lib/components/ActivityTab.svelte";
+  import UploadedTab from "$lib/components/UploadedTab.svelte";
 
   onMount(async () => {
     if ( $user && $user.admin != true ) goto('/');
@@ -28,6 +29,10 @@
     { label: "Instructors",
 		 value: 4,
 		 component: InstructorTab
+	},
+    { label: "Uploaded",
+		 value: 5,
+		 component: UploadedTab
 	}
   ];
 </script>
