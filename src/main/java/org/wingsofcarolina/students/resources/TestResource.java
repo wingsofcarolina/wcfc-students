@@ -69,6 +69,7 @@ public class TestResource {
 		makeAdmins();
 		makeUsers();
 		makeStudents();
+		makeData();
 
 		return Response.ok().entity("{}").build();
 	}
@@ -102,10 +103,6 @@ public class TestResource {
 		staff = new Staff("sue.davis@wingsofcarolina.org", "Sue", "Davis", roles);
 		staff.setWcfcId(2412);
 		staff.save();
-		
-		staff = new Staff("snowlprd018@gmail.com", "Admin", "Only", roles);
-		staff.setWcfcId(9998);
-		staff.save();
 
 		return Response.ok().entity("{}").build();
 	}
@@ -130,7 +127,14 @@ public class TestResource {
 		Student student;
 		Staff instructor = Staff.getByEmail("dfrye@planez.co");
 
-        // Keith Woodie
+		student = new Student("Robert", "Christenson", 2685);
+		student.setStart(instructor, "07/11/2021", 0.0);
+		student.setSoloDate("03/04/2022");
+		student.setSoloHours(44.6);
+		student.setCertificateDate("08/14/2022");
+		student.setCertificateHours(82.4);
+		student.save();
+		
 		student = new Student("Keith", "Woodie", 2888);
 		student.setStart(instructor, "06/17/2023", 0.0);
 		student.setSoloDate("12/15/2023");
@@ -139,7 +143,6 @@ public class TestResource {
 		student.setCertificateHours(131.6);
 		student.save();
 		
-		// Hao Zhang
 		student = new Student("Hao", "Zhang", 2662);
 		student.setStart(instructor, "6/11/2021", 0.0);
 		student.setSoloDate("4/15/2022");
@@ -149,7 +152,6 @@ public class TestResource {
 		student.setNote("Checkride rescheduled twice due to COVID");
 		student.save();
 
-        // Nicole and Junior only get one instructor
 		student = new Student("Nicole", "Caruso", 2911);
 		student.setStart(instructor, "08/25/2023", 0.0);
 		student.setSoloDate("07/02/2024");
@@ -163,27 +165,17 @@ public class TestResource {
 		// Houston gets two instructors
 		student = new Student("Houston", "Elarbee", 2942);
 		student.setStart(instructor, "10/20/2023", 0.0);
-		student.save();
-		
-		// Random gets one instructor, different from Nicole and Junior
-		instructor = Staff.getByEmail("dwightrfrye@gmail.com");
-		student = new Student("J. Random", "Student", 9999);
-		student.setStart(instructor, "10/20/2023", 0.0);
+		student.setSoloDate("8/23/2024");
+		student.setSoloHours(46.3);
+		student.setActive(false);
 		student.save();
 
-		// Now fabricate more dummy data
-		makeData();
-		
 		return Response.ok().entity("{}").build();
 	}
 
 	public static Date convertToDate(LocalDate localDate) {
 	    return Date.from(localDate.atStartOfDay(ZoneId.systemDefault()).toInstant());
 	}
-	
-	private Double[] hours = { 70.87, 106.92, 77.75, 59.03, 84.7, 64.04, 70.99, 80.24,
-	        65.18, 67.86, 69.23, 94.61, 71.47, 82.57, 86.13, 74.96, 73.43, 86.54,
-	        69.96, 68.65, 79.25, 107.55, 87.73, 81.88, 63.68 };
 	
 	@GET
 	@Path("makeData")
@@ -196,12 +188,9 @@ public class TestResource {
 		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MM/dd/yyyy");
 
 		Random r = new Random();
-		double low = 3.0;
-		double high = 10.0;
-		
 		Faker faker = new Faker();
 
-		for (int i = 0; i < hours.length; i++) {
+		for (int i = 0; i < 100; i++) {
 			instructor = Staff.getByEmail(instructors[i % 4]);
 
 			String fname = faker.name().firstName();
@@ -211,12 +200,29 @@ public class TestResource {
 			Student student = new Student(fname, lname, member++);
 			student.setStart(instructor, ldate.format(formatter), 0.0);
 
-			double noise = r.nextDouble(high-low) + low;
-			student.setSoloHours(hours[i]-40+noise);
-			student.setSoloDate(ldate.plusMonths(7).format(formatter));
-			student.setCertificateHours(hours[i]);
-			student.setCertificateDate(ldate.plusMonths(12).format(formatter));
+			// See what type of student we are creating
+			Integer type = r.nextInt(4);
 			
+			// Hours to solo, randomly generated
+			double soloHours = r.nextDouble(60-20) + 20;
+			// Additional hours to checkride, randomly generated
+			double certificateHours = soloHours + r.nextDouble(70-30) + 30;
+			
+			switch (type) {
+				case 0 : // Fully baked, all done, and uploaded
+					makeFlightRecord(student.getWcfcId());
+					student.setUploaded(true);
+				case 1 : // Fully baked, but no flight record uploaded yet
+					student.setCertificateHours(certificateHours);
+					student.setCertificateDate(ldate.plusMonths(12).format(formatter));
+				case 2 : // Solo only, no certificate yet
+					student.setSoloHours(soloHours);
+					student.setSoloDate(ldate.plusMonths(7).format(formatter));
+				case 3 : // Not yet soloed 
+					break;
+			}
+			
+			// Generate a random note
 			student.setNote(faker.lorem().sentence());
 			
 			student.save();
@@ -226,6 +232,29 @@ public class TestResource {
 		return Response.ok().entity("{}").build();
 	}
 	
+	private Random noise = new Random();
+	
+	private void makeFlightRecord(Integer wcfcId) {
+	    Integer count = 86 + (noise.nextInt(5) - 10);
+	    Integer completed = 82 + (noise.nextInt(5) - 10);
+	    Integer didnotfly = 4 + (noise.nextInt(4) - 2);
+	    Double hoursTotal = 122.16 + (noise.nextDouble(20.0) - 40.0);
+	    Double mean = 15.56 + (noise.nextDouble(5.0) - 10.0);
+	    Integer median = 6 + (noise.nextInt(4) - 2);
+	    Double standardDeviation = 450.35 + (noise.nextDouble(5.0) - 10.0);;
+	    
+	    FlightRecord fr = new FlightRecord();
+	    fr.setWcfcId(wcfcId);
+	    fr.setCount(count);
+	    fr.setCompleted(completed);
+	    fr.setDidnotfly(didnotfly);
+	    fr.setHoursTotal(hoursTotal);
+	    fr.setMean(mean);
+	    fr.setStandardDeviation(standardDeviation);
+	    
+	    fr.save();
+	}
+		
 	@GET
 	@Path("clearData/{id}")
 	@Produces(MediaType.APPLICATION_JSON)

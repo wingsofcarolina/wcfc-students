@@ -130,7 +130,8 @@
 		visibility: hidden;
 		position: fixed;
 		width: 60%;
-		height: 60%;
+		height: auto;
+        padding-bottom: 1em;
 		left: 50%;
 		top: 50%;
 		transform: translate(-50%, -50%);

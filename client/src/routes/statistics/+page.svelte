@@ -2,55 +2,31 @@
     import { onMount } from "svelte";
     import { notifier } from '@beyonk/svelte-notifications'
     import { goto } from "$app/navigation";
+    import Tabs from "$lib/components/Tabs.svelte";
+    import SummaryTab from "$lib/components/SummaryTab.svelte";
+    import SoloSummaryTab from "$lib/components/SoloSummaryTab.svelte";
+	import CertificateSummaryTab from "$lib/components/CertificateSummaryTab.svelte";
 
-    let statistics = null;
-
-    // When this page is mounted set the global server
-    // value, get a question, and then also get the
-    // currently active user (or "Anonymous" if nobody
-    // is logged in).
-    onMount(async () => {
-        getStatistics();
-    });
-
-    const getStatistics = async () => {
-        const response = await fetch("/api/statistics", {
-            method: "get",
-            withCredentials: true,
-            headers: {
-                Accept: "application/json",
-            },
-        });
-        if (!response.ok) {
-            if (response.status == 401) {
-                console.log("User not authenticated, redirecting to login");
-                goto("login");
-            } else {
-                notifier.danger("Retrieve of statistics failed.");
-            }
-        } else {
-            statistics = await response.json();
-        }
-    };
+    // List of tab items with labels, values and assigned components
+    let items = [
+    { label: "Summary",
+            value: 1,
+            component: SummaryTab
+    },
+    { label: "Solo Hours",
+            value: 2,
+            component: SoloSummaryTab
+    },
+    { label: "Certificate Hours",
+            value: 3,
+            component: CertificateSummaryTab
+    }
+    ];
 </script>
 
 <svelte:head>
     <title>WCFC Student Statistics</title>
 </svelte:head>
 
-<div class="presentation">
-    {#if statistics}
-        <div class=start>Starting from : {new Date(statistics.startDate).toLocaleDateString("en-US")}</div>
-        Number of students : {statistics.count}<br>
-        Number of certificates : {statistics.certificate}<br>
-        Average hours to solo : {statistics.soloAverage.toFixed(1)}<br>
-        Average hours to certificates : {statistics.certificateAverage.toFixed(1)}<br>
-    {/if}
-</div>
+<Tabs {items} />
 
-<style>
-    .start {
-        font-size: 1.2em;
-        font-weight: bold;
-    }
-</style>

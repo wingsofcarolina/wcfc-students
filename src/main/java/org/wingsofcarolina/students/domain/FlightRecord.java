@@ -162,7 +162,83 @@ public class FlightRecord {
         	return 0.0;
         }
     }
-     
+    
+	public Integer getCount() {
+		return count;
+	}
+
+	public void setCount(Integer count) {
+		this.count = count;
+	}
+
+	public int getCompleted() {
+		return completed;
+	}
+
+	public void setCompleted(int completed) {
+		this.completed = completed;
+	}
+
+	public Integer getDidnotfly() {
+		return didnotfly;
+	}
+
+	public void setDidnotfly(Integer didnotfly) {
+		this.didnotfly = didnotfly;
+	}
+
+	public Double getHoursTotal() {
+		return hoursTotal;
+	}
+
+	public void setHoursTotal(Double hoursTotal) {
+		this.hoursTotal = hoursTotal;
+	}
+
+	public Double getMean() {
+		return mean;
+	}
+
+	public void setMean(Double mean) {
+		this.mean = mean;
+	}
+
+	public Double getMedian() {
+		return median;
+	}
+
+	public void setMedian(Double median) {
+		this.median = median;
+	}
+
+	public Double getStandardDeviation() {
+		return standardDeviation;
+	}
+
+	public void setStandardDeviation(Double standardDeviation) {
+		this.standardDeviation = standardDeviation;
+	}
+
+	public LocalDate getLastDate() {
+		return lastDate;
+	}
+
+	public void setLastDate(LocalDate lastDate) {
+		this.lastDate = lastDate;
+	}
+
+	public List<Flight> getFlights() {
+		return flights;
+	}
+
+	public void setFlights(List<Flight> flights) {
+		this.flights = flights;
+	}
+
+	public void setWcfcId(Integer wcfcId) {
+		this.wcfcId = wcfcId;
+	}
+
 	/*
 	 * Database Management Functionality
 	 */

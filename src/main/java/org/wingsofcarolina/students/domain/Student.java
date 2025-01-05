@@ -14,7 +14,7 @@ import java.util.concurrent.TimeUnit;
 import org.bson.types.ObjectId;
 import org.wingsofcarolina.students.domain.dao.StudentDAO;
 import org.wingsofcarolina.students.persistence.Persistence;
-import org.wingsofcarolina.students.resources.Statistics;
+import org.wingsofcarolina.students.resources.Summary;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
@@ -254,8 +254,8 @@ public class Student {
 	}
 
 	@JsonIgnore
-	public static Statistics getStatistics() {
-		return dao.getStatistics();
+	public static Summary getSummary() {
+		return dao.getSummary();
 	}
 	
 	public Long daysToSolo() {
