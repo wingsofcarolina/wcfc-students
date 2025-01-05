@@ -71,7 +71,11 @@
                     legend: {
                         display: true,
                         labels: {
-                            color: 'rgb(255, 22, 22)'
+                            boxWidth: 0,
+                            font: {
+                                size: 16,
+                                weight: 600
+                            }
                         }
                     }
                 },
