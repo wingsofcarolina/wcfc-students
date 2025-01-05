@@ -82,7 +82,7 @@ public class StudentDAO extends SuperDAO {
 			if (student.getCertificateHours() != null) {
 				summary.incrementCertificate();
 				summary.updateCertificateTotal(student.getCertificateHours());
-				summary.updateCertificateMinMax(student.getSoloHours());
+				summary.updateCertificateMinMax(student.getCertificateHours());
 			}
 			if ( ! student.getActive() && student.getCertificateDate() == null) {
 				summary.incrementWithdrewCount();
