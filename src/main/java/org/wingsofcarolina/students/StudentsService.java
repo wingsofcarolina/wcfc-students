@@ -15,6 +15,7 @@ import org.wingsofcarolina.students.authentication.AuthUtils;
 import org.wingsofcarolina.students.common.RuntimeExceptionMapper;
 import org.wingsofcarolina.students.healthcheck.MinimalHealthCheck;
 import org.wingsofcarolina.students.persistence.Persistence;
+import org.wingsofcarolina.students.resources.ReportsResource;
 import org.wingsofcarolina.students.resources.StudentsResource;
 import org.wingsofcarolina.students.resources.StatisticsResource;
 import org.wingsofcarolina.students.resources.TestResource;
@@ -92,7 +93,8 @@ public class StudentsService extends Application<StudentsConfiguration> {
 		// Now set up the API
 		env.jersey().register(new StudentsResource(config));
 		env.jersey().register(new StatisticsResource(config));
-		env.jersey().register(new TestResource(config));
+		env.jersey().register(new ReportsResource(config));
+//		env.jersey().register(new TestResource(config));
 		env.healthChecks().register("check", new MinimalHealthCheck());
 	}
 	

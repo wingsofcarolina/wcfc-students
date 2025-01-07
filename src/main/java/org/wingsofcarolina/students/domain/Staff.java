@@ -1,5 +1,6 @@
 package org.wingsofcarolina.students.domain;
 
+import java.util.Iterator;
 import java.util.List;
 import java.util.UUID;
 
@@ -170,6 +171,20 @@ public class Staff {
 
 	public int compareTo(Staff staff) {
 		return this.wcfcId.compareTo(staff.getWcfcId());
+	}
+
+	public Integer getStudentCount() {
+		int count = 0;
+		List<Student> students = Student.getAll();
+		Iterator<Student> it = students.iterator();
+		while (it.hasNext()) {
+			Student student = it.next();
+			Staff instructor = student.getInstructor();
+			if (instructor.compareTo(this) == 0) {
+				count++;
+			}
+		}
+		return count;
 	}
 	
 	@Override

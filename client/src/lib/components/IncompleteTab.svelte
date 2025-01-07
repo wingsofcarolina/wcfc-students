@@ -37,6 +37,7 @@
         } else {
             let reply = await response.json();
             students = reply.students;
+			console.log('students : ', students);
         }
     };
 
@@ -74,7 +75,7 @@
             <span class="helper" onclick={() => {popup('popupHelp', true)}}>
                 <img src="/question.png" />
             </span>
-            <Students admin=true students={students} bind:wcfcId={wcfcId} />
+            <Students admin=true activeSwitch=false students={students} bind:wcfcId={wcfcId} />
         {/if}
     </div>
 {:else}
@@ -86,7 +87,9 @@
 	<div class="helptitle">Incomplete Student Page</div>
 	<p>
 		This page displays all students, for all instructors, whose state is considered to be in 
-        some way, incomplete. There are various reasons a student might show up here.
+        some way, incomplete. Incomplete means a student is showing as 'active', they have a 
+		certificate completion date, but have not had their flight record uploaded. Until the 
+		flight record for the student is uploaded their information will be considered incomplete.
 	</p>
 	<p>
 		The major reason is that they have finished their training, received their private pilot 

@@ -1,5 +1,6 @@
 <script>
     import { onMount } from "svelte";
+	import { notifier } from '@beyonk/svelte-notifications';
 
     let summary = null;
 

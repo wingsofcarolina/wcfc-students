@@ -15,6 +15,7 @@
 
 	let admin = $state(false);
 	let newstudent = $state(true);
+	let studentLoaded = $state(false);
 
     // Student information
 	let fname = $state(null);
@@ -28,10 +29,12 @@
 	let active = $state(true);
 	let exclude = $state(false);
 	let note = $state(null);
+	let uploaded = $state(null);
 
 	onMount(async () => {
 		admin = $user.admin;
         loadInstructors();
+		console.log('wcfcId : ', wcfcId);
 		if (wcfcId) loadStudent();
 	});
 
@@ -79,9 +82,12 @@
 				active = student.active;
 				exclude = student.exclude;
 				note = student.note;
-                instructor = instructors.find((item) => item.id == student.instructor.wcfcId)
+				uploaded = student.uploaded;
+                instructor = instructors.find((item) => item.id == student.instructor.wcfcId);
                 files = null;
 				newstudent = false;
+
+				studentLoaded = true;
 			} else {
 				notifier.info('Creating new student');
                 clearStudent(false);
@@ -308,22 +314,28 @@
         Clear/cancel Student
     </button>
 
-	{#if $user && admin === true}
-		<div class="heading">Upload Flight History
-            <span class="helper" onclick={() => {popup('uploadHelp', true)}}>
-                <img src="/question.png" />
-            </span>
-		</div>
+	{#if studentLoaded}
+		{#if $user && admin === true}
+			{#if uploaded === false}
+				<div class="heading">Upload Flight History
+					<span class="helper" onclick={() => {popup('uploadHelp', true)}}>
+						<img src="/question.png" />
+					</span>
+				</div>
 
-        <div class=filename>
-            <input disabled={certificateDate === null} type="file" bind:files />
-            {#if files && files.length > 0}
-                {files[0].name}
-            {/if}
-        </div>
-        <button disabled={files === null} onclick={() => {uploadFlightRecord()}}>
-			Upload {fname} {lname} Flight History
-		</button>
+				<div class=filename>
+					<input disabled={certificateDate === null} type="file" bind:files />
+					{#if files && files.length > 0}
+						{files[0].name}
+					{/if}
+				</div>
+				<button disabled={files === null} onclick={() => {uploadFlightRecord()}}>
+					Upload {fname} {lname} Flight History
+				</button>
+			{:else}
+				<h3>Student ({wcfcId}) flight record already uploaded.</h3>
+			{/if}
+		{/if}
 	{/if}
 </div>
 

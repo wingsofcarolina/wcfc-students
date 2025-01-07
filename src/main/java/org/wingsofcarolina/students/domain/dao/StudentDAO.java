@@ -59,36 +59,4 @@ public class StudentDAO extends SuperDAO {
 
 		return students;
 	}
-
-	public Summary getSummary() {
-		Summary summary = new Summary();
-		@SuppressWarnings("unchecked")
-		List<Student> students = (List<Student>) this.getAll();
-		
-		summary.setCount(students.size());
-		Iterator<Student> it = students.iterator();
-		while (it.hasNext()) {
-			Student student = it.next();
-			Date startDate = student.getStartDate();
-			Date statDate = summary.getStartDate();
-			if (statDate == null || startDate.before(statDate)) {
-				summary.setStartDate(startDate);
-			}
-			if (student.getSoloHours() != null) {
-				summary.incrementSolo();
-				summary.updateSoloTotal(student.getSoloHours());
-				summary.updateSoloMinMax(student.getSoloHours());
-			}
-			if (student.getCertificateHours() != null) {
-				summary.incrementCertificate();
-				summary.updateCertificateTotal(student.getCertificateHours());
-				summary.updateCertificateMinMax(student.getCertificateHours());
-			}
-			if ( ! student.getActive() && student.getCertificateDate() == null) {
-				summary.incrementWithdrewCount();
-			}
-		}
-		
-		return summary;
-	}
 }

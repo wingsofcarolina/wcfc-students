@@ -65,7 +65,7 @@ public class Slack {
 		                // SlackMarkdown string decoration is handled automatically in fields that require it,
 		                // so this is valid:
 		                .iconEmoji(SlackMarkdown.EMOJI.decorate("smile"))
-		                .text(msg)
+		                .text("STAT: " + msg)
 		                .build();
 				ResponseCode response = SlackWebHookService.with(getToken(channel))
 	                    .sendMessage(message);

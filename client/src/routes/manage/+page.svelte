@@ -7,7 +7,8 @@
   import IncompleteTab from "$lib/components/IncompleteTab.svelte";
   import ActivityTab from "$lib/components/ActivityTab.svelte";
   import UploadedTab from "$lib/components/UploadedTab.svelte";
-
+  import ReportsTab from '$lib/components/ReportsTab.svelte';
+  
   onMount(async () => {
     if ( $user && $user.admin != true ) goto('/');
   });
@@ -33,7 +34,11 @@
     { label: "Uploaded",
 		 value: 5,
 		 component: UploadedTab
-	}
+	},
+    { label: "Reports",
+            value: 6,
+            component: ReportsTab
+    }
   ];
 </script>
 

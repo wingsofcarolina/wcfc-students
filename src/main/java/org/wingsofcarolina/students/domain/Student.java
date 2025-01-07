@@ -7,6 +7,7 @@ import java.time.format.DateTimeFormatterBuilder;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.Iterator;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
@@ -236,7 +237,7 @@ public class Student {
 	}
 	
 	public boolean isIncomplete() {
-		return uploaded == false && certificateDate != null;
+		return active == true && uploaded == false && certificateDate != null;
 	}
 	
 	public void addInstructor(Staff instructor) {
@@ -255,7 +256,35 @@ public class Student {
 
 	@JsonIgnore
 	public static Summary getSummary() {
-		return dao.getSummary();
+		Summary summary = new Summary();
+		@SuppressWarnings("unchecked")
+		List<Student> students = (List<Student>) Student.getAll();
+		
+		summary.setCount(students.size());
+		Iterator<Student> it = students.iterator();
+		while (it.hasNext()) {
+			Student student = it.next();
+			Date startDate = student.getStartDate();
+			Date statDate = summary.getStartDate();
+			if (statDate == null || startDate.before(statDate)) {
+				summary.setStartDate(startDate);
+			}
+			if (student.getSoloHours() != null) {
+				summary.incrementSolo();
+				summary.updateSoloTotal(student.getSoloHours());
+				summary.updateSoloMinMax(student.getSoloHours());
+			}
+			if (student.getCertificateHours() != null) {
+				summary.incrementCertificate();
+				summary.updateCertificateTotal(student.getCertificateHours());
+				summary.updateCertificateMinMax(student.getCertificateHours());
+			}
+			if ( ! student.getActive() && student.getCertificateDate() == null) {
+				summary.incrementWithdrewCount();
+			}
+		}
+		
+		return summary;
 	}
 	
 	public Long daysToSolo() {

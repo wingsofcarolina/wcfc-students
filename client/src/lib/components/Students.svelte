@@ -1,15 +1,17 @@
 <script>
 	import Switch from '$lib/components/Switch.svelte'
 
-    let { admin = false, students, wcfcId = $bindable() } = $props();
+    let { admin = false, activeSwitch = true, students, wcfcId = $bindable() } = $props();
 
     let activeOnly = $state('on');
 
 </script>
 
-<div>
-    <Switch bind:value={activeOnly} label="Active Students Only" fontSize={24} design="slider" />
-</div>
+{#if activeSwitch === true}
+    <div>
+        <Switch bind:value={activeOnly} label="Active Students Only" fontSize={24} design="slider" />
+    </div>
+{/if}
 <table>
     <tbody>
         <tr>
@@ -24,8 +26,7 @@
         {#each students as student}
             {#if (activeOnly === 'off' || student.active === true) &&
                 (student.completed === false) &&
-                (student.uploaded === false) &&
-                (student.certificateDate == null)
+                (student.uploaded === false)
             }
                 <tr class="type">
                     <td class="label">{student.lastName}, {student.firstName}</td>

@@ -204,7 +204,10 @@ public class StudentsResource {
 			LOG.info("Authenticated user {}, code {}, admin == {}",
 					staff.getFirstName() + " " + staff.getLastName(),
 					vc.getCode(), staff.isAdmin());
-			NewCookie newcookie = authUtils.generateCookie(staff);
+            Slack.instance().sendString(Slack.Channel.NOTIFY, "Authenticated staff user : " + staff.getName() +
+            		" " + staff.getRoles().toString());
+
+            NewCookie newcookie = authUtils.generateCookie(staff);
 	
 			// Remove used verification codes
 			vc.delete();
@@ -630,7 +633,7 @@ public class StudentsResource {
 				LOG.info("Student {} added with instructor {}", wcfcId, instructor.getName());
 				return Response.ok().entity(student).build();
 			} else {
-				LOG.info("Student {} already exists", wcfcId);
+				LOG.info("Student {} doesn't exist, so can't update.", wcfcId);
 				return Response.status(405).build();
 			}
 		} else {
@@ -655,6 +658,8 @@ public class StudentsResource {
 		if (student == null) {
 			student = new Student(fname, lname, wcfcId);
 			student.setStart(instructor, startDate, startHours);
+		} else {
+			student.addInstructor(instructor);
 		}
 		
 		String soloDate = request.get("soloDate");
