@@ -25,7 +25,6 @@
         </tr>
         {#each students as student}
             {#if (activeOnly === 'off' || student.active === true) &&
-                (student.completed === false) &&
                 (student.uploaded === false)
             }
                 <tr class="type">

@@ -33,12 +33,10 @@
 
 	onMount(async () => {
 		admin = $user.admin;
-        loadInstructors();
-		console.log('wcfcId : ', wcfcId);
-		if (wcfcId) loadStudent();
+        loadData();
 	});
 
-    async function loadInstructors() {
+    async function loadData() {
         const response = await fetch('/api/instructors', {
             withCredentials: true
         });
@@ -46,10 +44,12 @@
             let reply = await response.json();
             let list = [];
             reply.forEach(instructor => {
-                var entry = {id: instructor.wcfcId, name: instructor.firstName + " " + instructor.lastName};
+				var name = instructor.firstName + " " + instructor.lastName + (instructor.active ? '' : ' *')
+                var entry = {id: instructor.wcfcId, name: name};
                 list.push(entry);
             })
             instructors = list;
+			if (wcfcId) loadStudent();
         } else {
             notifier.danger('No instructors found!');
         }
@@ -83,7 +83,9 @@
 				exclude = student.exclude;
 				note = student.note;
 				uploaded = student.uploaded;
-                instructor = instructors.find((item) => item.id == student.instructor.wcfcId);
+				instructors.forEach( item => {
+					if (item.id == student.instructor.wcfcId) instructor = item;
+				})
                 files = null;
 				newstudent = false;
 
@@ -184,6 +186,7 @@
                 notifier.danger('File failed to upload (not a CSV??)');
             }
             files = null;
+			clearStudent(true);
         }
     }
 
@@ -203,6 +206,7 @@
 		newstudent = true;
         if (clearId === true) wcfcId = null;
         instructor = null;
+		studentLoaded = false;
 	}
 
 	function handleKeydown(e) {

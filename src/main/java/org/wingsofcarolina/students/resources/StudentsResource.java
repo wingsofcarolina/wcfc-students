@@ -406,7 +406,7 @@ public class StudentsResource {
 			Iterator<Student> it = students.iterator();
 			while (it.hasNext()) {
 				Student student = it.next();
-				if (student.getCertificateDate() != null || student.isCompleted() || student.getUploaded() == true) {
+				if (student.getCertificateDate() != null || student.getUploaded() == true) {
 					it.remove();
 				}
 			}
@@ -429,7 +429,10 @@ public class StudentsResource {
 			Iterator<Student> it = students.iterator();
 			while (it.hasNext()) {
 				Student student = it.next();
-				if ( ! student.isIncomplete()) {
+				if ( ! (student.getActive() == true &&
+					    student.getUploaded() == false &&
+					    student.getCertificateDate() != null))
+				{
 					it.remove();
 				}
 			}
@@ -474,9 +477,8 @@ public class StudentsResource {
 			while (it.hasNext()) {
 				Student student = it.next();
 				boolean a = student.isActive();
-				boolean b = ! student.isCompleted();
-				boolean c = student.getCertificateDate() == null;
-				if ( a && b && c ) {
+				boolean b = student.getCertificateDate() == null;
+				if ( a && b ) {
 					if (result.get(student.getInstructor().getWcfcId()) == null) {
 						result.put(student.getInstructor().getWcfcId(), new ArrayList<Student>());
 					}
@@ -630,7 +632,7 @@ public class StudentsResource {
 				
 				// Commit the student to the database
 				student.save();
-				LOG.info("Student {} added with instructor {}", wcfcId, instructor.getName());
+				LOG.info("Student {} updated, instructor {}", wcfcId, instructor.getName());
 				return Response.ok().entity(student).build();
 			} else {
 				LOG.info("Student {} doesn't exist, so can't update.", wcfcId);
@@ -659,7 +661,12 @@ public class StudentsResource {
 			student = new Student(fname, lname, wcfcId);
 			student.setStart(instructor, startDate, startHours);
 		} else {
-			student.addInstructor(instructor);
+			// If the instructor has changed, add the new one, otherwise skip this
+			Integer instructorId = instructor.getWcfcId();
+			Integer currentId = student.getInstructor().getWcfcId();
+			if (instructorId.compareTo(currentId) != 0) {
+				student.addInstructor(instructor);
+			}
 		}
 		
 		String soloDate = request.get("soloDate");
@@ -717,6 +724,7 @@ public class StudentsResource {
 			// Mark the student as having completed training
 			Student student = Student.getByWcfcId(wcfcId);
 			student.setUploaded(true);
+			student.setActive(false);
 			student.save();
 		}
 

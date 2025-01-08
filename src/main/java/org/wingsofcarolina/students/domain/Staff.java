@@ -174,17 +174,39 @@ public class Staff {
 	}
 
 	public Integer getStudentCount() {
-		int count = 0;
+		return getStudents().size();
+	}
+	
+	@JsonIgnore
+	public List<Student> getStudents() {
 		List<Student> students = Student.getAll();
 		Iterator<Student> it = students.iterator();
 		while (it.hasNext()) {
 			Student student = it.next();
 			Staff instructor = student.getInstructor();
-			if (instructor.compareTo(this) == 0) {
-				count++;
+			if (instructor.compareTo(this) != 0) {
+				it.remove();
 			}
 		}
-		return count;
+		return students;
+	}
+	
+	@JsonIgnore
+	public List<Student> getActiveStudents() {
+		List<Student> students = Student.getAll();
+		Iterator<Student> it = students.iterator();
+		while (it.hasNext()) {
+			Student student = it.next();
+			if (student.isActive() == true) {
+			Staff instructor = student.getInstructor();
+				if (instructor.compareTo(this) != 0) {
+					it.remove();
+				}
+			} else {
+				it.remove();
+			}
+		}
+		return students;
 	}
 	
 	@Override

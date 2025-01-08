@@ -37,7 +37,6 @@
         } else {
             let reply = await response.json();
             students = reply.students;
-			console.log('students : ', students);
         }
     };
 

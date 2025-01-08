@@ -1,13 +1,9 @@
 package org.wingsofcarolina.students.resources;
 
 import java.io.ByteArrayOutputStream;
-import java.io.File;
 import java.io.IOException;
 import java.net.MalformedURLException;
 import java.net.URISyntaxException;
-import java.net.URL;
-import java.nio.file.Files;
-import java.nio.file.Paths;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Iterator;
@@ -30,8 +26,11 @@ import com.itextpdf.io.image.ImageDataFactory;
 import com.itextpdf.kernel.colors.DeviceRgb;
 import com.itextpdf.kernel.font.PdfFont;
 import com.itextpdf.kernel.font.PdfFontFactory;
+import com.itextpdf.kernel.geom.Rectangle;
 import com.itextpdf.kernel.pdf.PdfDocument;
 import com.itextpdf.kernel.pdf.PdfWriter;
+import com.itextpdf.kernel.pdf.canvas.PdfCanvas;
+import com.itextpdf.kernel.pdf.canvas.draw.DashedLine;
 import com.itextpdf.kernel.pdf.canvas.draw.SolidLine;
 import com.itextpdf.layout.Document;
 import com.itextpdf.layout.borders.Border;
@@ -54,10 +53,13 @@ import org.wingsofcarolina.students.authentication.AuthUtils;
  */
 @Path("/report/")	// Note that this is actually accessed as /api due to the setUrPattern() call in StudentsService
 public class ReportsResource {
+	@SuppressWarnings("unused")
 	private static final Logger LOG = LoggerFactory.getLogger(ReportsResource.class);
 	
+	@SuppressWarnings("unused")
 	private static StudentsConfiguration config;
 
+	@SuppressWarnings("unused")
 	private AuthUtils authUtils;
 	
 	private PdfFont normal;
@@ -146,6 +148,44 @@ public class ReportsResource {
 		return Response.ok().type("application/pdf").entity(inMemoryStream.toByteArray()).build();
 	}
 
+	
+	@GET
+	@Path("instructors/students")
+	@Produces(MediaType.TEXT_HTML)
+	public Response getInstructorsStudents(@CookieParam("wcfc.students.token") Cookie cookie) throws IOException, URISyntaxException {
+		
+		normal = PdfFontFactory.createFont(StandardFonts.HELVETICA);
+		bold = PdfFontFactory.createFont(StandardFonts.HELVETICA_BOLD);
+
+		ByteArrayOutputStream inMemoryStream = new ByteArrayOutputStream();
+		PdfWriter writer = new PdfWriter(inMemoryStream);
+		PdfDocument pdf = new PdfDocument(writer);
+		Document document = new Document(pdf);
+		document.setBottomMargin(110.0f);
+		document.setFont(normal).setFontSize(10);
+
+		// First lets flesh out the document header
+		addHeader(document, "All active instructors & students");
+		
+		// Generate all the students
+		List<Staff> staff = Staff.getAll();
+		Iterator<Staff> it = staff.iterator();
+		
+		Integer index = 1;
+		while (it.hasNext()) {
+			Staff instructor = it.next();
+			if (instructor.getActive() == true) {
+				document.add(addStaffWithStudents(instructor, index));
+			}
+			index++;
+		}
+		
+		// Finalize the document
+		document.close();
+
+		return Response.ok().type("application/pdf").entity(inMemoryStream.toByteArray()).build();
+	}
+	
 	private void addHeader(Document document, String subtitle) throws URISyntaxException, MalformedURLException, IOException {
 		// Generate header
 //		URL resource = ReportsResource.class.getResource("WCFC-logo-transparent.jpg");
@@ -173,7 +213,6 @@ public class ReportsResource {
 		p.setTextAlignment(TextAlignment.RIGHT);
 		cell1.add(p);
 		
-		Cell cell2 = new Cell(1,2);
 		Paragraph p2 = new Paragraph(subtitle).setFontSize(14.0f);
 		p2.setTextAlignment(TextAlignment.RIGHT);
 		cell1.add(p2);
@@ -292,7 +331,7 @@ public class ReportsResource {
 		return String.format("%.2f", number);
 	}
 	
-	private IBlockElement addStaff(Staff user, Integer index) {
+	private IBlockElement addStaff(Staff instructor, Integer index) {
 		SolidLine line = new SolidLine(1.0f);
 		LineSeparator ls = new LineSeparator(line);
 		
@@ -307,9 +346,9 @@ public class ReportsResource {
 		cell.setTextAlignment(TextAlignment.LEFT);
 		cell.setFontSize(12);
 		cell.setFont(bold);
-		String text = user.getFirstName() + " " + user.getLastName() + "   (" + user.getWcfcId() + ")";
-		Paragraph graph = new Paragraph(text + (user.isAdmin() ? " *" : ""));
-		if (user.isInstructor()) {
+		String text = instructor.getFirstName() + " " + instructor.getLastName() + "   (" + instructor.getWcfcId() + ")";
+		Paragraph graph = new Paragraph(text + (instructor.isAdmin() ? " *" : ""));
+		if (instructor.isInstructor()) {
 			graph.setFontColor(new DeviceRgb(3,3,190));
 		}
 		cell.add(graph);
@@ -319,7 +358,7 @@ public class ReportsResource {
 		cell.setBorder(Border.NO_BORDER);
 		cell.setTextAlignment(TextAlignment.LEFT);
 		cell.setFontSize(10);
-		graph = new Paragraph("Email : " + user.getEmail());
+		graph = new Paragraph("Email : " + instructor.getEmail());
 		cell.add(graph);
 		table.addCell(cell);
 		
@@ -327,7 +366,7 @@ public class ReportsResource {
 		cell.setBorder(Border.NO_BORDER);
 		cell.setTextAlignment(TextAlignment.LEFT);
 		cell.setFontSize(10);
-		graph = new Paragraph("Active : " + user.getActive());
+		graph = new Paragraph("Active : " + instructor.getActive());
 		cell.add(graph);
 		table.addCell(cell);
 		
@@ -335,8 +374,8 @@ public class ReportsResource {
 		cell.setBorder(Border.NO_BORDER);
 		cell.setTextAlignment(TextAlignment.LEFT);
 		cell.setFontSize(10);
-		if (user.isInstructor()) {
-			graph = new Paragraph("Students : " + user.getStudentCount());
+		if (instructor.isInstructor()) {
+			graph = new Paragraph("Students : " + instructor.getStudentCount());
 		} else {
 			graph = new Paragraph("");
 		}
@@ -346,6 +385,117 @@ public class ReportsResource {
 		cell = new Cell(1,3);
 		cell.setBorder(Border.NO_BORDER);
 		cell.add(ls);
+		table.addCell(cell);
+		
+		return table;
+	}
+
+	
+	private IBlockElement addStaffWithStudents(Staff instructor, Integer index) {
+		SolidLine solid_line = new SolidLine(1.0f);
+		LineSeparator solid_ls = new LineSeparator(solid_line);
+		DashedLine dashed_line = new DashedLine(1.0f);
+		LineSeparator dashed_ls = new LineSeparator(dashed_line);
+
+		float[] widths = { 2, 1, 1 };
+		Table table = new Table(UnitValue.createPercentArray(widths));
+		table.setWidth(UnitValue.createPercentValue(100));
+		table.setKeepTogether(true);
+		table.setFont(normal);
+
+		Cell cell = new Cell(1,3);
+		cell.setBorder(Border.NO_BORDER);
+		cell.setTextAlignment(TextAlignment.LEFT);
+		cell.setFontSize(12);
+		cell.setFont(bold);
+		String text = instructor.getFirstName() + " " + instructor.getLastName() + "   (" + instructor.getWcfcId() + ")";
+		Paragraph graph = new Paragraph(text + (instructor.isAdmin() ? " *" : ""));
+		if (instructor.isInstructor()) {
+			graph.setFontColor(new DeviceRgb(3,3,190));
+		}
+		cell.add(graph);
+		table.addCell(cell);
+
+		cell = new Cell(1,1);
+		cell.setBorder(Border.NO_BORDER);
+		cell.setTextAlignment(TextAlignment.LEFT);
+		cell.setFontSize(10);
+		graph = new Paragraph("Email : " + instructor.getEmail());
+		cell.add(graph);
+		table.addCell(cell);
+		
+		cell = new Cell(1,1);
+		cell.setBorder(Border.NO_BORDER);
+		cell.setTextAlignment(TextAlignment.LEFT);
+		cell.setFontSize(10);
+		graph = new Paragraph("Active : " + instructor.getActive());
+		cell.add(graph);
+		table.addCell(cell);
+		
+		cell = new Cell(1,1);
+		cell.setBorder(Border.NO_BORDER);
+		cell.setTextAlignment(TextAlignment.LEFT);
+		cell.setFontSize(10);
+		if (instructor.isInstructor()) {
+			graph = new Paragraph("Students : " + instructor.getStudentCount());
+		} else {
+			graph = new Paragraph("");
+		}
+		cell.add(graph);
+		table.addCell(cell);
+		
+		List<Student> students = instructor.getActiveStudents();
+		if (students != null && students.size() > 0) {
+			float[] inner_widths = { 1, 1, 1, 1 };
+			Table inner = new Table(UnitValue.createPercentArray(inner_widths));
+			inner.setWidth(UnitValue.createPercentValue(100));
+			inner.setKeepTogether(true);
+			inner.setFont(normal);
+			
+			cell = new Cell(1,3);
+			cell.setBorder(Border.NO_BORDER);
+			cell.add(dashed_ls);
+			table.addCell(cell);
+			
+			Iterator<Student> it = students.iterator();
+			int count = 0;
+			while (it.hasNext()) {
+				Student student = it.next();
+				if (student.getActive() == true) {
+					cell = new Cell(1,1);
+					cell.setBorder(Border.NO_BORDER);
+					cell.setTextAlignment(TextAlignment.LEFT);
+					cell.setFontSize(10);
+					graph = new Paragraph(student.getFirstName() + " " + student.getLastName() +
+							" (" + student.getWcfcId() + ")");
+					cell.add(graph);
+					inner.addCell(cell);
+					count++;
+				}
+			}
+			
+			if (count %4 != 0) {
+				cell = new Cell(1,(4 - (count % 4)));
+				cell.setBorder(Border.NO_BORDER);
+				cell.add(new Paragraph(" "));
+				inner.addCell(cell);
+			}
+			
+			cell = new Cell(1, 3);
+			cell.setBorder(Border.NO_BORDER);
+			cell.add(inner);
+			table.addCell(cell);
+		}
+		
+//		cell = new Cell(1,3);
+//		cell.setBorder(Border.NO_BORDER);
+//		cell.add(solid_ls);
+//		table.addCell(cell);
+		
+		cell = new Cell(1,3);
+		cell.setBorder(Border.NO_BORDER);
+		cell.setMinHeight(15);
+		cell.add(new Paragraph(" "));
 		table.addCell(cell);
 		
 		return table;

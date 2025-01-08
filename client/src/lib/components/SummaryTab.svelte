@@ -29,7 +29,6 @@
             }
         } else {
             summary = await response.json();
-            console.log(summary);
         }
     };
 </script>

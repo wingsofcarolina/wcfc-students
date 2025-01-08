@@ -231,14 +231,6 @@ public class Student {
 	public void setUploaded(Boolean uploaded) {
 		this.uploaded = uploaded;
 	}
-
-	public boolean isCompleted() {
-		return uploaded == true && certificateDate != null;
-	}
-	
-	public boolean isIncomplete() {
-		return active == true && uploaded == false && certificateDate != null;
-	}
 	
 	public void addInstructor(Staff instructor) {
 		if (instructor != null) {

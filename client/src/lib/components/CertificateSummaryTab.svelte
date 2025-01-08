@@ -32,7 +32,6 @@
 
     function drawChart () {
         const ctx = document.getElementById('myChart');
-        console.log('ctx : ', ctx);
 
         var dataLabels = ["40-49", "50-59", "60-69", "70-79", "80-89", "90-99", "100-119", "120+"];
         const data = {
@@ -89,40 +88,6 @@
 
         myChart = new Chart(ctx, config);
     }
-    
-    // function drawChart () {
-    //     const ctx = document.getElementById('myChart');
-    //     console.log('ctx : ', ctx);
-
-    //     var soloHours = [0,0,14,22,19,18,0,0];
-    //     var dataLabels = ["0-9", "10-19", "20-29", "30-39", "40-49", "50-59", "60-69", "70+"];
-    //     var myChart = new Chart(ctx, {
-    //         type: 'bar',
-    //         data: {
-    //             labels: dataLabels,
-    //             datasets: [{
-    //                 label: 'Student Solo Hours',
-    //                 data: soloHours,
-    //                 backgroundColor: 'rgba(255, 99, 132, 1)',
-    //             }]
-    //         },
-    //         options: {
-    //             scales: {
-    //                 x: [{
-    //                     display: false,
-    //                     barPercentage: 1.3
-    //                 }, {
-    //                     display: true
-    //                 }],
-    //                 y: [{
-    //                     ticks: {
-    //                     beginAtZero:true
-    //                     }
-    //                 }]
-    //             }
-    //         }
-    //     });
-    // }
 </script>
 
 <style>
