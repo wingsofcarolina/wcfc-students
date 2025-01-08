@@ -468,6 +468,9 @@ public class ReportsResource {
 					cell.setFontSize(10);
 					graph = new Paragraph(student.getFirstName() + " " + student.getLastName() +
 							" (" + student.getWcfcId() + ")");
+					if (student.getSoloDate() != null) {
+						graph.setFontColor(new DeviceRgb(9, 102, 51));
+					}
 					cell.add(graph);
 					inner.addCell(cell);
 					count++;
