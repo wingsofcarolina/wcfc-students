@@ -45,8 +45,8 @@ public class FlightRecord {
 
 	public FlightRecord() {}
 	
-	public FlightRecord(Integer member , String checkride, InputStream is) throws Exception {
-		this.wcfcId = member;
+	public FlightRecord(Integer wcfcId, String checkride, InputStream is) throws Exception {
+		this.wcfcId = wcfcId;
 		
 		LocalDate cutoff = Flight.parseDate(checkride);
 		
@@ -60,7 +60,7 @@ public class FlightRecord {
 			if ( ! line[4].equals("A")) {
 				it.remove();
 			} else {
-				Flight flight = new Flight(2888, line);
+				Flight flight = new Flight(wcfcId, line);
 				if ( ! flight.getDate().isAfter(cutoff)) {
 					flight.save();
 					flights.add(flight);

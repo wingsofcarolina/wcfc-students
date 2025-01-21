@@ -81,8 +81,8 @@ public class Flight {
 		return (Flight) dao.getByID(id);
 	}
 
-	public static List<Flight> getByWcfcId(Integer member) {
-		return dao.getByWcfcId(member);
+	public static List<Flight> getByWcfcId(Integer wcfcId) {
+		return dao.getByWcfcId(wcfcId);
 	}
 	
 	public void save() {
