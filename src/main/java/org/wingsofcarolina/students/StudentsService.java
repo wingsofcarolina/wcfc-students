@@ -86,9 +86,9 @@ public class StudentsService extends Application<StudentsConfiguration> {
 		}
 
 		// Set exception mappers
-//		if (config.getMode().contentEquals("PROD")) {
+		if (config.getMode().contentEquals("PROD")) {
 			env.jersey().register(new RuntimeExceptionMapper());
-//		}
+		}
 
 		// Now set up the API
 		env.jersey().register(new StudentsResource(config));

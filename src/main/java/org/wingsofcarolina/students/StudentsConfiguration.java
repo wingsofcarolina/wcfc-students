@@ -71,11 +71,7 @@ public class StudentsConfiguration extends Configuration {
 		return mode;
 	}
 
-	public String getGs() {
-		if (getMode().equals("DEV")) {
-			return "http://localhost:9323";
-		} else {
-			return "https://groundschool.wingsofcarolina.org";
-		}
+	public String getSsroot() {
+		return ssroot;
 	}
 }

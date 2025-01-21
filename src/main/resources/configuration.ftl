@@ -5,6 +5,7 @@
 # container. Otherwise give the IP:PORT for the MongoDB process.
 mongodb: ${MONGODB!'mongodb://mongodb:27017'}
 database: ${DATABASE!'students'}
+ssroot: ${SSROOT!'/data'}
 
 # Operational mode, DEV or PROD
 mode: ${MODE!'PROD'}

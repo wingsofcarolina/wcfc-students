@@ -1,7 +1,11 @@
 package org.wingsofcarolina.students.resources;
 
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.MalformedURLException;
 import java.net.URISyntaxException;
 import java.net.URL;
@@ -43,6 +47,8 @@ import com.palantir.roboslack.api.attachments.components.Footer;
 import com.palantir.roboslack.api.attachments.components.Title;
 import com.dropbox.core.DbxException;
 import com.dropbox.core.v2.files.ListFolderErrorException;
+
+import org.apache.commons.io.IOUtils;
 import org.glassfish.jersey.media.multipart.FormDataContentDisposition;
 import org.glassfish.jersey.media.multipart.FormDataParam;
 import org.slf4j.Logger;
@@ -78,6 +84,9 @@ public class StudentsResource {
 	private SlackAuthService slackAuth;
 
 	private AuthUtils authUtils;
+
+	// Root location for storing uploaded data
+	private String ssroot;
 	
 	@SuppressWarnings("static-access")
 	public StudentsResource(StudentsConfiguration config) throws IOException, ListFolderErrorException, DbxException {
@@ -91,6 +100,12 @@ public class StudentsResource {
 		
         // Create Slack authentication API service object
         slackAuth = new SlackAuthService(CLIENT_ID, CLIENT_SECRET);
+        
+        // Student server data storage root location
+        ssroot = config.getSsroot();
+        if ( ! ssroot.endsWith("/")) {
+        	ssroot += "/";
+        }
 	}
 
 	@GET
@@ -718,11 +733,23 @@ public class StudentsResource {
 				record.delete();
 			}
 			
-			record = new FlightRecord(wcfcId, checkride, uploadedInputStream);
+			Student student = Student.getByWcfcId(wcfcId);
+
+			String fileName = ssroot + wcfcId + "-" + student.getFirstName() + "-" + student.getLastName() + ".data";
+			File file = new File(fileName);
+			try(OutputStream outputStream = new FileOutputStream(file)){
+			    IOUtils.copy(uploadedInputStream, outputStream);
+			    IOUtils.closeQuietly(outputStream);
+			} catch (IOException e) {
+			    LOG.debug("Could not create upload save file : {}", fileName);
+			}
+
+			FileInputStream savedInputStream = new FileInputStream(file);
+			record = new FlightRecord(wcfcId, checkride, savedInputStream);
 			record.save();
+			savedInputStream.close();
 			
 			// Mark the student as having completed training
-			Student student = Student.getByWcfcId(wcfcId);
 			student.setUploaded(true);
 			student.setActive(false);
 			student.save();

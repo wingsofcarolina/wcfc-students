@@ -136,13 +136,13 @@ public class FlightRecord {
 		mean = Math.round(mean*100.0)/100.0;
 		standardDeviation = Math.round(deviation*100.0)/100.0;
 		
-		System.out.println("Total flight records                       : " + count);
-		System.out.println("Total flights notflown                     : " + didnotfly);
-		System.out.println("Total flights (minus didnotflys)           : " + completed);
-		System.out.println("Total flight hours                         : " + hoursTotal);
-		System.out.println("Mean value of days between flights         : " + mean);
-		System.out.println("Median value of days between flights       : " + median);
-		System.out.println("Standard Deviation of days between flights : " + standardDeviation);
+//		System.out.println("Total flight records                       : " + count);
+//		System.out.println("Total flights notflown                     : " + didnotfly);
+//		System.out.println("Total flights (minus didnotflys)           : " + completed);
+//		System.out.println("Total flight hours                         : " + hoursTotal);
+//		System.out.println("Mean value of days between flights         : " + mean);
+//		System.out.println("Median value of days between flights       : " + median);
+//		System.out.println("Standard Deviation of days between flights : " + standardDeviation);
 
 	}
 	
