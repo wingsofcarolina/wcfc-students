@@ -3,7 +3,6 @@
     import { goto } from "$app/navigation";
     import { user } from '$lib/store.js'
     import { notifier } from '@beyonk/svelte-notifications'
-	import VirtualList from 'svelte-tiny-virtual-list';
 
     let students = $state(null);
     // svelte-ignore non_reactive_update
@@ -68,8 +67,8 @@
 
     <ul>
         <li><a href='/api/report/students' target="_blank">All Registered Students</a></li>
-        <li><a href='/api/report/instructors' target="_blank">All Registered Instructors</a></li>
-        <li><a href='/api/report/instructors/students' target="_blank">All Active Instructors w/Active Students</a></li>
+        <li><a href='/api/report/students/completed' target="_blank">All Completed Students</a></li>
+        <li><a href='/api/report/instructors' target="_blank">All Active Instructors w/Active Students</a></li>
     </ul>
 </div>
 

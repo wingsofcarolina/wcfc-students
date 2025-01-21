@@ -165,78 +165,78 @@ public class TestResource {
 	@Path("makeData")
 	@Produces(MediaType.APPLICATION_JSON)
 	public Response makeData() {
-		String[] instructors = { "dfrye@planez.co", "george.scheer@gmail.com", "dwightrfrye@gmail.com", "sue@mydavis.com" };
-		Staff instructor = Staff.getByEmail(instructors[0]);
-	
-		Integer member = 9000;
-		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MM/dd/yyyy");
-
-		Random r = new Random();
-		Faker faker = new Faker();
-
-		for (int i = 0; i < 100; i++) {
-			instructor = Staff.getByEmail(instructors[i % 4]);
-
-			String fname = faker.name().firstName();
-			String lname = faker.name().lastName();
-			Date date = faker.date().past(365, TimeUnit.DAYS);
-			LocalDate ldate = date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
-			Student student = new Student(fname, lname, member++);
-			student.setStart(instructor, ldate.format(formatter), 0.0);
-
-			// See what type of student we are creating
-			Integer type = r.nextInt(4);
-			
-			// Hours to solo, randomly generated
-			double soloHours = r.nextDouble(60-20) + 20;
-			// Additional hours to checkride, randomly generated
-			double certificateHours = soloHours + r.nextDouble(70-30) + 30;
-			
-			switch (type) {
-				case 0 : // Fully baked, all done, and uploaded
-					makeFlightRecord(student.getWcfcId());
-					student.setUploaded(true);
-				case 1 : // Fully baked, but no flight record uploaded yet
-					student.setCertificateHours(certificateHours);
-					student.setCertificateDate(ldate.plusMonths(12).format(formatter));
-				case 2 : // Solo only, no certificate yet
-					student.setSoloHours(soloHours);
-					student.setSoloDate(ldate.plusMonths(7).format(formatter));
-				case 3 : // Not yet soloed 
-					break;
-			}
-			
-			// Generate a random note
-			student.setNote(faker.lorem().sentence());
-			
-			student.save();
-			
-			System.out.println(student);
-		}
+//		String[] instructors = { "dfrye@planez.co", "george.scheer@gmail.com", "dwightrfrye@gmail.com", "sue@mydavis.com" };
+//		Staff instructor = Staff.getByEmail(instructors[0]);
+//	
+//		Integer member = 9000;
+//		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MM/dd/yyyy");
+//
+//		Random r = new Random();
+//		Faker faker = new Faker();
+//
+//		for (int i = 0; i < 100; i++) {
+//			instructor = Staff.getByEmail(instructors[i % 4]);
+//
+//			String fname = faker.name().firstName();
+//			String lname = faker.name().lastName();
+//			Date date = faker.date().past(365, TimeUnit.DAYS);
+//			LocalDate ldate = date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+//			Student student = new Student(fname, lname, member++);
+//			student.setStart(instructor, ldate.format(formatter), 0.0);
+//
+//			// See what type of student we are creating
+//			Integer type = r.nextInt(4);
+//			
+//			// Hours to solo, randomly generated
+//			double soloHours = r.nextDouble(60-20) + 20;
+//			// Additional hours to checkride, randomly generated
+//			double certificateHours = soloHours + r.nextDouble(70-30) + 30;
+//			
+//			switch (type) {
+//				case 0 : // Fully baked, all done, and uploaded
+//					makeFlightRecord(student.getWcfcId());
+//					student.setUploaded(true);
+//				case 1 : // Fully baked, but no flight record uploaded yet
+//					student.setCertificateHours(certificateHours);
+//					student.setCertificateDate(ldate.plusMonths(12).format(formatter));
+//				case 2 : // Solo only, no certificate yet
+//					student.setSoloHours(soloHours);
+//					student.setSoloDate(ldate.plusMonths(7).format(formatter));
+//				case 3 : // Not yet soloed 
+//					break;
+//			}
+//			
+//			// Generate a random note
+//			student.setNote(faker.lorem().sentence());
+//			
+//			student.save();
+//			
+//			System.out.println(student);
+//		}
 		return Response.ok().entity("{}").build();
 	}
 	
 	private Random noise = new Random();
 	
 	private void makeFlightRecord(Integer wcfcId) {
-	    Integer count = 86 + (noise.nextInt(5) - 10);
-	    Integer completed = 82 + (noise.nextInt(5) - 10);
-	    Integer didnotfly = 4 + (noise.nextInt(4) - 2);
-	    Double hoursTotal = 122.16 + (noise.nextDouble(20.0) - 40.0);
-	    Double mean = 15.56 + (noise.nextDouble(5.0) - 10.0);
-	    Integer median = 6 + (noise.nextInt(4) - 2);
-	    Double standardDeviation = 450.35 + (noise.nextDouble(5.0) - 10.0);;
-	    
-	    FlightRecord fr = new FlightRecord();
-	    fr.setWcfcId(wcfcId);
-	    fr.setCount(count);
-	    fr.setCompleted(completed);
-	    fr.setDidnotfly(didnotfly);
-	    fr.setHoursTotal(hoursTotal);
-	    fr.setMean(mean);
-	    fr.setStandardDeviation(standardDeviation);
-	    
-	    fr.save();
+//	    Integer count = 86 + (noise.nextInt(5) - 10);
+//	    Integer completed = 82 + (noise.nextInt(5) - 10);
+//	    Integer didnotfly = 4 + (noise.nextInt(4) - 2);
+//	    Double hoursTotal = 122.16 + (noise.nextDouble(20.0) - 40.0);
+//	    Double mean = 15.56 + (noise.nextDouble(5.0) - 10.0);
+//	    Integer median = 6 + (noise.nextInt(4) - 2);
+//	    Double standardDeviation = 450.35 + (noise.nextDouble(5.0) - 10.0);;
+//	    
+//	    FlightRecord fr = new FlightRecord();
+//	    fr.setWcfcId(wcfcId);
+//	    fr.setCount(count);
+//	    fr.setCompleted(completed);
+//	    fr.setDidnotfly(didnotfly);
+//	    fr.setHoursTotal(hoursTotal);
+//	    fr.setMean(mean);
+//	    fr.setStandardDeviation(standardDeviation);
+//	    
+//	    fr.save();
 	}
 		
 	@GET

@@ -337,7 +337,7 @@
 					Upload {fname} {lname} Flight History
 				</button>
 			{:else}
-				<h3>Student ({wcfcId}) flight record already uploaded.</h3>
+				<div class=uploaded>Student ({wcfcId}) flight record already uploaded.</div>
 			{/if}
 		{/if}
 	{/if}
@@ -372,6 +372,10 @@
 </div>
 
 <style>
+	.uploaded {
+		font-size: 1.2em;
+		padding-top: 20px;
+	}
 	input[type='number'] {
 		width: 5em;
 	}
