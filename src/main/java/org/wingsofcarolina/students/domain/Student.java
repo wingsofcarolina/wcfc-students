@@ -248,6 +248,8 @@ public class Student {
 
 	@JsonIgnore
 	public static Summary getSummary() {
+		double flightTotal = 0;
+		double flightCount = 0;
 		Summary summary = new Summary();
 		@SuppressWarnings("unchecked")
 		List<Student> students = (List<Student>) Student.getAll();
@@ -256,10 +258,17 @@ public class Student {
 		Iterator<Student> it = students.iterator();
 		while (it.hasNext()) {
 			Student student = it.next();
+			FlightRecord record = FlightRecord.getByWcfcId(student.getWcfcId());
 			Date startDate = student.getStartDate();
 			Date statDate = summary.getStartDate();
 			if (statDate == null || startDate.before(statDate)) {
 				summary.setStartDate(startDate);
+			}
+			if (student.getUploaded() == true) {
+				int flights = record.getCount();
+				summary.updateFlightsMinMax(flights);
+				flightTotal += flights;
+				flightCount++;
 			}
 			if (student.getSoloHours() != null) {
 				summary.incrementSolo();
@@ -275,6 +284,7 @@ public class Student {
 				summary.incrementWithdrewCount();
 			}
 		}
+		summary.setAverageFlights(flightTotal / flightCount);
 		
 		return summary;
 	}

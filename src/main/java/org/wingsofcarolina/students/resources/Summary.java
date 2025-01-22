@@ -8,6 +8,9 @@ public class Summary {
 	private Date startDate = new Date();
 	private Integer count = 0;
 	private Integer withdrew = 0;
+	private Double averageFlights = 0.0;
+	private Integer minFlights = null;
+	private Integer maxFlights = null;
 	private Integer soloCount = 0;
 	private Double soloHours = 0.0;
 	private Double minSoloHours = null;
@@ -125,6 +128,43 @@ public class Summary {
 
 	public void setMaxCertificateHours(Double maxCertificateHours) {
 		this.maxCertificateHours = maxCertificateHours;
+	}
+	
+	public Double getAverageFlights() {
+		return averageFlights;
+	}
+
+	public void setAverageFlights(Double averageFlights) {
+		this.averageFlights = averageFlights;
+	}
+
+	public Integer getMinFlights() {
+		return minFlights;
+	}
+
+	public void setMinFlights(Integer minFlights) {
+		this.minFlights = minFlights;
+	}
+
+	public Integer getMaxFlights() {
+		return maxFlights;
+	}
+
+	public void setMaxFlights(Integer maxFlights) {
+		this.maxFlights = maxFlights;
+	}
+
+	public void updateFlightsMinMax(Integer flights) {
+		if (minFlights == null) {
+			minFlights = flights;
+		} else if (flights < minFlights) {
+			minFlights = flights;
+		}
+		if (maxFlights == null) {
+			maxFlights = flights;
+		} else if (flights > maxFlights) {
+			maxFlights = flights;
+		}
 	}
 	
 	public void updateCertificateMinMax(Double certificateHours) {
