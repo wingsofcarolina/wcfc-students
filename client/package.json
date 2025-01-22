@@ -20,6 +20,7 @@
 	},
 	"dependencies": {
 		"@beyonk/svelte-notifications": "^4.2.0",
+		"@svelte-plugins/tooltips": "^3.0.1",
 		"@sveltejs/adapter-static": "^3.0.6",
 		"@sveltejs/svelte-virtual-list": "^3.0.1",
 		"chart.js": "^4.4.7",
