@@ -1,6 +1,7 @@
 <script>
     import { onMount } from "svelte";
 	import { notifier } from '@beyonk/svelte-notifications';
+    // https://github.com/svelte-plugins/tooltips
     import { Tooltip } from "@svelte-plugins/tooltips";
 
     let summary = null;
